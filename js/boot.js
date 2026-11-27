@@ -65,7 +65,7 @@ if (!CG && "serviceWorker" in navigator && (location.protocol === "https:" || lo
   setInterval(applyUpdate, 1500);
 }
 try { if (sessionStorage.getItem("justUpdated")){ sessionStorage.removeItem("justUpdated");
-  setTimeout(() => { toastQ.push({ic:"✨", name:"最新版に更新しました", sub:"お知らせ"}); runToast(); }, 600); } } catch(e){}
+  setTimeout(() => { toastQ.push({ic:"✨", name:__("最新版に更新しました"), sub:__("お知らせ")}); runToast(); }, 600); } } catch(e){}
 window.__g = { get stored(){ return stored; }, get ice(){ return bottles.map(b => b.ice || 0); }, get stats(){ return {money, servedN, missed, dumped, maxCombo, bottlesOut, elvl, lives, sup: expSupply/SUPPLY_COST}; }, exportCode, importCode, dailyDef, drawAvatar, get bgm(){ return [bgmKey, !!bgmNode, bgmNode ? [bgmNode.loopStart, bgmNode.loopEnd, bgmNode.buffer.duration] : null]; }, set speed(v){ SPEED = v; }, showIntro, get ended(){ return ended; }, get save(){ return save; }, drawVessel, bottleShape };
 // 同じゲームを別のタブでも開いているとき：そちらで記録が変わったら、こちらも読み直す（古い記録で上書きしないように）
 window.addEventListener("storage", e => {

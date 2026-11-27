@@ -5,8 +5,8 @@ function starsFor(i, m){ const g = STAGES[i].goal; return m >= g*STAR3 ? 3 : m >
 function titleOf(total){ return [0, titleOfRank(rankOf(total))]; }
 function profitOf(){ const rent = rentOf(S), exp = expSupply + rent; return {rent, exp, profit: Math.max(0, money - exp)}; }
 function profitHTML(pf){
-  return `<div class="earned" style="text-align:left">売上 <b>${yen(money)}</b><br>− 仕入れ代 ${yen(expSupply)}（${expSupply/SUPPLY_COST}回）<br>− 家賃・光熱費 ${yen(pf.rent)}<br>` +
-    `＝ 利益 <b>${yen(pf.profit)}</b> を財布に入れました` + (money < pf.exp ? "（赤字の分は店長がかぶりました）" : "") + `（財布 ${yen(save.wallet)}）`;
+  return __t`<div class="earned" style="text-align:left">売上 <b>${yen(money)}</b><br>− 仕入れ代 ${yen(expSupply)}（${expSupply/SUPPLY_COST}回）<br>− 家賃・光熱費 ${yen(pf.rent)}<br>` +
+    __t`＝ 利益 <b>${yen(pf.profit)}</b> を財布に入れました` + (money < pf.exp ? __("（赤字の分は店長がかぶりました）") : "") + __t`（財布 ${yen(save.wallet)}）`;
 }
 function endStage(){
   if (S.mode === "event") return endEventStage();
@@ -32,23 +32,23 @@ function endStage(){
   const newTr = checkTrophies(true);
   persist();
   const titleBefore = titleOfRank(rankBefore), titleAfter = titleOfRank(rankAfter);
-  $("resH").textContent = clear ? "閉店！ 目標達成" : "閉店… 目標まであと少し";
+  $("resH").textContent = clear ? __("閉店！ 目標達成") : __("閉店… 目標まであと少し");
   $("resMoney").textContent = yen(money);
-  $("resGoal").innerHTML = `目標 ${yen(S.goal)}` + (clear ? "" : `（あと ${yen(S.goal - money)}）`) + (newBest ? `<span class="newbest">ベスト更新</span>` + (prevBest ? `<br>これまでのベスト ${yen(prevBest)}` : "") : `<br>ベスト ${yen(prevBest)}`);
+  $("resGoal").innerHTML = __t`目標 ${yen(S.goal)}` + (clear ? "" : __t`（あと ${yen(S.goal - money)}）`) + (newBest ? __t`<span class="newbest">ベスト更新</span>` + (prevBest ? __t`<br>これまでのベスト ${yen(prevBest)}` : "") : __t`<br>ベスト ${yen(prevBest)}`);
   $("resStars").innerHTML = [0,1,2].map(k => `<span class="${k < st ? "on" : ""}">★</span>`).join("");
-  $("resList").innerHTML = [["満足したお客さん", `${servedN}人`], ["渡した満タン瓶", `${bottlesOut}本`], ["最高連続", `${maxCombo}連続`], ["帰ってしまったお客さん", `${missed}人`], ["流しに捨てた量", `${dumped}杯ぶん`]]
+  $("resList").innerHTML = [[__("満足したお客さん"), __t`${servedN}人`], [__("渡した満タン瓶"), __t`${bottlesOut}本`], [__("最高連続"), __t`${maxCombo}連続`], [__("帰ってしまったお客さん"), __t`${missed}人`], [__("流しに捨てた量"), __t`${dumped}杯ぶん`]]
     .map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
   let earned = profitHTML(pf);
-  if (branch) earned += `<br>二号店の評判ボーナス <b>+${yen(branch)}</b>`;
-  if (rankAfter > rankBefore){ earned += `<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`; setTimeout(() => { toastQ.push({ic:"⬆️", name:`ランク${rankAfter}になりました`, sub:"ランクアップ"}); runToast(); }, 900); }
-  if (titleAfter !== titleBefore) earned += `<br>称号が <b>${titleAfter}</b> になりました！`;
-  if (newTr.length) earned += `<br>トロフィー：<b>${newTr.map(t => t.name).join("、")}</b>`;
+  if (branch) earned += __t`<br>二号店の評判ボーナス <b>+${yen(branch)}</b>`;
+  if (rankAfter > rankBefore){ earned += __t`<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`; setTimeout(() => { toastQ.push({ic:"⬆️", name:__t`ランク${rankAfter}になりました`, sub:__("ランクアップ")}); runToast(); }, 900); }
+  if (titleAfter !== titleBefore) earned += __t`<br>称号が <b>${titleAfter}</b> になりました！`;
+  if (newTr.length) earned += __t`<br>トロフィー：<b>${newTr.map(t => t.name).join(__("、"))}</b>`;
   earned += evAward((clear ? 1 : 0) + evcServed);
   $("resEarned").innerHTML = earned + `</div>`;
   $("resStars").classList.remove("hidden");
   const last = stg === STAGES.length-1, endingNow = last && clear && !save.endingSeen;
   const canNext = ((save.stars[id]||0) >= 1 && stg < STAGES.length-1) || (last && clear);
-  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !canNext; $("nextBtn").textContent = stg < STAGES.length-1 ? `${STAGES[stg+1].id} へ` : endingNow ? "エンディングへ" : "エンディングを見る";
+  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !canNext; $("nextBtn").textContent = stg < STAGES.length-1 ? __t`${STAGES[stg+1].id} へ` : endingNow ? __("エンディングへ") : __("エンディングを見る");
   setTimeout(() => {
     $("result").classList.remove("hidden");
     if (clear){ play("fanfare", {gain:.6}); play("clap", {gain:.45, delay:.3}); } else play("wrong", {gain:.3});
@@ -71,7 +71,7 @@ function endSpecial(){
     { const h = save.dailyHist || (save.dailyHist = {}), cur = h[S.key] || {best: 0, st: 0};
       cur.best = Math.max(cur.best, money); cur.st = Math.max(cur.st, st); h[S.key] = cur;
       Object.keys(h).sort().slice(0, -30).forEach(k => delete h[k]); }
-    shareTxt = `${pShop()}（店主 ${pName()}）\nご注文は満タンで\n日替わり特別営業 ${S.label}\n売上 ${yen(dd.best)} ${"★".repeat(st)}`;
+    shareTxt = __t`${pShop()}（店主 ${pName()}）\nご注文は満タンで\n日替わり特別営業 ${S.label}\n売上 ${yen(dd.best)} ${"★".repeat(st)}`;
   }
   const endless = S.mode === "endless", pf = profitOf();
   if (!endless){ save.wallet += pf.profit + branch + bonus; save.total += money; }
@@ -83,23 +83,23 @@ function endSpecial(){
   if (!endless) claim("day", save.dailyClears || 0);
   claim("rank", rankAfter);
   const newTr = checkTrophies(true); persist();
-  $("resH").textContent = endless ? (newBest ? "閉店！ ベスト更新" : "閉店　おつかれさま") : (clear ? "閉店！ 目標達成" : "閉店… 目標まであと少し");
+  $("resH").textContent = endless ? (newBest ? __("閉店！ ベスト更新") : __("閉店　おつかれさま")) : (clear ? __("閉店！ 目標達成") : __("閉店… 目標まであと少し"));
   $("resMoney").textContent = yen(money);
-  $("resGoal").innerHTML = (endless ? `レベル${elvl}まで到達・ベスト ${yen(save.endless.best)}` : `${S.label}の目標 ${yen(S.goal)}` + (clear ? "" : `（あと ${yen(S.goal - money)}）`) + `<br>今日のベスト ${yen(save.daily.best)}`) + (newBest ? `<span class="newbest">ベスト更新</span>` : "");
+  $("resGoal").innerHTML = (endless ? __t`レベル${elvl}まで到達・ベスト ${yen(save.endless.best)}` : __t`${S.label}の目標 ${yen(S.goal)}` + (clear ? "" : __t`（あと ${yen(S.goal - money)}）`) + __t`<br>今日のベスト ${yen(save.daily.best)}`) + (newBest ? __t`<span class="newbest">ベスト更新</span>` : "");
   $("resStars").classList.toggle("hidden", endless);
   $("resStars").innerHTML = [0,1,2].map(k => `<span class="${k < st ? "on" : ""}">★</span>`).join("");
-  $("resList").innerHTML = [["満足したお客さん", `${servedN}人`], ["渡した満タン瓶", `${bottlesOut}本`], ["最高連続", `${maxCombo}連続`], ["帰ってしまったお客さん", `${missed}人`]]
+  $("resList").innerHTML = [[__("満足したお客さん"), __t`${servedN}人`], [__("渡した満タン瓶"), __t`${bottlesOut}本`], [__("最高連続"), __t`${maxCombo}連続`], [__("帰ってしまったお客さん"), __t`${missed}人`]]
     .map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
-  let earned = endless ? `<div class="earned">エンドレスの売上は<b>記録用</b>です（財布・ランクには入りません）。<br>レベルや売上が目標に届くと、1回だけ<b>到達ほうび</b>がもらえます` : profitHTML(pf);
-  { const got = REWARDS.filter(r => save.claimed[r.id] && save.claimed[r.id] >= runStart); if (got.length) earned += `<br>もらったほうび：<b>${got.map(r => giveText(r.give)).join("、")}</b>` + (got.some(r => r.give.decor) ? "<br>（インテリアはショップの「飾り」で飾れます）" : "") + (got.some(r => r.give.title) ? "<br>（称号は「ランクとトロフィー」で付けかえられます）" : ""); }
-  if (bonus) earned += `<br>今日はじめての目標達成！ 日替わりボーナス <b>+${yen(bonus)}</b>`;
-  else if (!endless && save.daily.bonus) earned += `<br>今日の日替わりボーナスは受け取り済みです`;
-  if (branch) earned += `<br>二号店の評判ボーナス <b>+${yen(branch)}</b>`;
-  if (rankAfter > rankBefore){ earned += `<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`; setTimeout(() => { toastQ.push({ic:"⬆️", name:`ランク${rankAfter}になりました`, sub:"ランクアップ"}); runToast(); }, 900); }
-  if (newTr.length) earned += `<br>トロフィー：<b>${newTr.map(t => t.name).join("、")}</b>`;
+  let earned = endless ? __t`<div class="earned">エンドレスの売上は<b>記録用</b>です（財布・ランクには入りません）。<br>レベルや売上が目標に届くと、1回だけ<b>到達ほうび</b>がもらえます` : profitHTML(pf);
+  { const got = REWARDS.filter(r => save.claimed[r.id] && save.claimed[r.id] >= runStart); if (got.length) earned += __t`<br>もらったほうび：<b>${got.map(r => giveText(r.give)).join(__("、"))}</b>` + (got.some(r => r.give.decor) ? __("<br>（インテリアはショップの「飾り」で飾れます）") : "") + (got.some(r => r.give.title) ? __("<br>（称号は「ランクとトロフィー」で付けかえられます）") : ""); }
+  if (bonus) earned += __t`<br>今日はじめての目標達成！ 日替わりボーナス <b>+${yen(bonus)}</b>`;
+  else if (!endless && save.daily.bonus) earned += __t`<br>今日の日替わりボーナスは受け取り済みです`;
+  if (branch) earned += __t`<br>二号店の評判ボーナス <b>+${yen(branch)}</b>`;
+  if (rankAfter > rankBefore){ earned += __t`<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`; setTimeout(() => { toastQ.push({ic:"⬆️", name:__t`ランク${rankAfter}になりました`, sub:__("ランクアップ")}); runToast(); }, 900); }
+  if (newTr.length) earned += __t`<br>トロフィー：<b>${newTr.map(t => t.name).join(__("、"))}</b>`;
   earned += evAward((bonus ? 3 : 0) + evcServed);
   $("resEarned").innerHTML = earned + `</div>`;
-  $("nextBtn").disabled = false; $("nextBtn").textContent = "記録をシェア";
+  $("nextBtn").disabled = false; $("nextBtn").textContent = __("記録をシェア");
   $("nextBtn").classList.remove("hidden");
   resShare = shareTxt;
   setTimeout(() => {
@@ -135,7 +135,7 @@ function checkTrophies(quiet){
 }
 function runToast(){
   if (toastOn || !toastQ.length) return; toastOn = true;
-  const t = toastQ.shift(); $("toastB").textContent = t.name; $("toast").querySelector(".ic").textContent = t.ic; $("toastS").textContent = t.sub || "トロフィー獲得";
+  const t = toastQ.shift(); $("toastB").textContent = t.name; $("toast").querySelector(".ic").textContent = t.ic; $("toastS").textContent = t.sub || __("トロフィー獲得");
   $("toast").classList.add("show"); play("kira", {gain:.5});
   setTimeout(() => { $("toast").classList.remove("show"); setTimeout(() => { toastOn = false; runToast(); }, 400); }, 2400);
 }
@@ -149,57 +149,57 @@ function recBox(title, rows, empty){
 }
 function rewardBox(kinds){
   const list = REWARDS.filter(r => kinds.includes(r.k));
-  const short = {prep: v => `${v}問`, elv: v => `レベル${v}`, emon: v => `売上${yen(v)}`, rank: v => `ランク${v}`, day: v => `${v}日達成`};
-  const gv = g => [g.cos && "👕" + cosName(cosOfKey(g.cos)), g.decor && "🎁" + DECOR.find(d => d.id === g.decor).name, g.title && "👑「" + g.title + "」", g.money && "💰" + yen(g.money)].filter(Boolean).join(" ");
-  return `<div class="rec"><h3>到達ほうび（1回だけ）</h3><ul>` + list.map(r => `<li class="rw ${save.claimed[r.id] ? "got" : ""}"><span style="flex:none">${short[r.k](r.v)}</span><b style="text-align:right">${gv(r.give)}</b></li>`).join("") + `</ul></div>`;
+  const short = {prep: v => __t`${v}問`, elv: v => __t`レベル${v}`, emon: v => __t`売上${yen(v)}`, rank: v => __t`ランク${v}`, day: v => __t`${v}日達成`};
+  const gv = g => [g.cos && "👕" + cosName(cosOfKey(g.cos)), g.decor && "🎁" + DECOR.find(d => d.id === g.decor).name, g.title && __("👑「") + g.title + __("」"), g.money && "💰" + yen(g.money)].filter(Boolean).join(" ");
+  return __t`<div class="rec"><h3>到達ほうび（1回だけ）</h3><ul>` + list.map(r => `<li class="rw ${save.claimed[r.id] ? "got" : ""}"><span style="flex:none">${short[r.k](r.v)}</span><b style="text-align:right">${gv(r.give)}</b></li>`).join("") + `</ul></div>`;
 }
 function stageRec(id){ const r = save.rec[id]; if (r) return r; return save.best[id] ? {best: save.best[id], plays: 0, clears: 0} : null; }
 function showIntro(i){
   stg = i; S = stageDef(i); setDrinkTheme(); setTimeout(addDrinkList, 0);
   ["map","play","result","intro","prepSel","evShop"].forEach(id => $(id).classList.add("hidden"));
-  $("openBtn").textContent = S.mode === "prep" ? "はじめる" : "開店する";
+  $("openBtn").textContent = S.mode === "prep" ? __("はじめる") : __("開店する");
   if (S.mode === "prep"){
     $("introH").textContent = S.id;
-    $("introGoal").textContent = `${S.colors}色・空き瓶${S.spare}本・目安${S.par}手`;
-    $("introRules").innerHTML = `お客さんは来ません。時間制限もありません。<b>全部の瓶を1色ずつ満タン</b>にそろえたら完成です。<br>
-      ・<b>★3は${prepLine3()}手まで</b>、★2は${prepLine2()}手まで${S.hide ? "（？の色があるので、目安より少し多くても★3）" : ""}<br>・目安の${S.par}手以内で、助けを使わずに解くと<b>👑名人</b><br>・「↶ 戻す」は何回でも使えます<br>・「💡 ヒント」と「空き瓶 +1」は使うと★の上限が1つずつ下がります${S.hide ? "<br>・<b>？の色</b>：一度見えた色は「↶ 戻す」で戻しても見えたままです。のぞいて、戻して、作戦を立てられます。上の「？の中身」に、まだ見えていない色と杯数が出ます（どの色も全部で4杯）" : ""}${S.ice ? "<br>・凍った瓶は15秒ごとに溶けていきます" : ""}${S.cloth && S.cloth.some(f => f && f.key) ? "<br>・<b>カギの瓶</b>：中身は見えますが、注ぐことも注がれることもできません。カギの色の満タン瓶を作ると開きます（★はどの色でもよく、数字はその本数）" : ""}${S.lab && S.lab.some(c => c != null) ? "<br>・<b>専用の瓶</b>：首に色の帯がある瓶には、その色しか注げません" : ""}${S.caps && S.caps.some(n => n && n < CAP) ? "<br>・<b>上げ底の瓶</b>：底が高く、3杯までしか入りません（満タンにはならないので、一時置き用）" : ""}${S.drip && S.drip.some(Boolean) ? "<br>・<b>一杯ずつの瓶</b>：口が細く、同じ色が続いていても1回に1杯しか注ぎ出せません（注ぎ入れるのはふつうにできます）" : ""}${S.cloth && S.cloth.some(f => f && !f.key) ? "<br>・<b>ふきんの瓶</b>：中身が見えず、注ぐことも注がれることもできません。札の色の満タン瓶を作ると取れます（★はどの色でもよく、数字はその本数）" : ""}`;
-    if (S.daily){ const pd = pdToday(); $("introH").textContent = `今日の仕込み ${S.label}`;
-      $("introRules").innerHTML = `毎日1問、<b>遊んでいる人みんなが同じ問題</b>です。月曜がいちばんやさしく、日曜がいちばん難しくなります。<br>今日はじめて解くと、財布にごほうび。「友達と比べる」で手数を比べられます。<br>` + $("introRules").innerHTML;
-      $("introRec").innerHTML = recBox("今日の記録", pd && pd.best ? [["今日のベスト", `${pd.best}手`, 1], ["星", "★".repeat(pd.st) + "☆".repeat(3 - pd.st)]] : [], "今日はまだ解いていません");
+    $("introGoal").textContent = __t`${S.colors}色・空き瓶${S.spare}本・目安${S.par}手`;
+    $("introRules").innerHTML = __t`お客さんは来ません。時間制限もありません。<b>全部の瓶を1色ずつ満タン</b>にそろえたら完成です。<br>
+      ・<b>★3は${prepLine3()}手まで</b>、★2は${prepLine2()}手まで${S.hide ? __("（？の色があるので、目安より少し多くても★3）") : ""}<br>・目安の${S.par}手以内で、助けを使わずに解くと<b>👑名人</b><br>・「↶ 戻す」は何回でも使えます<br>・「💡 ヒント」と「空き瓶 +1」は使うと★の上限が1つずつ下がります${S.hide ? __("<br>・<b>？の色</b>：一度見えた色は「↶ 戻す」で戻しても見えたままです。のぞいて、戻して、作戦を立てられます。上の「？の中身」に、まだ見えていない色と杯数が出ます（どの色も全部で4杯）") : ""}${S.ice ? __("<br>・凍った瓶は15秒ごとに溶けていきます") : ""}${S.cloth && S.cloth.some(f => f && f.key) ? __("<br>・<b>カギの瓶</b>：中身は見えますが、注ぐことも注がれることもできません。カギの色の満タン瓶を作ると開きます（★はどの色でもよく、数字はその本数）") : ""}${S.lab && S.lab.some(c => c != null) ? __("<br>・<b>専用の瓶</b>：首に色の帯がある瓶には、その色しか注げません") : ""}${S.caps && S.caps.some(n => n && n < CAP) ? __("<br>・<b>上げ底の瓶</b>：底が高く、3杯までしか入りません（満タンにはならないので、一時置き用）") : ""}${S.drip && S.drip.some(Boolean) ? __("<br>・<b>一杯ずつの瓶</b>：口が細く、同じ色が続いていても1回に1杯しか注ぎ出せません（注ぎ入れるのはふつうにできます）") : ""}${S.cloth && S.cloth.some(f => f && !f.key) ? __("<br>・<b>ふきんの瓶</b>：中身が見えず、注ぐことも注がれることもできません。札の色の満タン瓶を作ると取れます（★はどの色でもよく、数字はその本数）") : ""}`;
+    if (S.daily){ const pd = pdToday(); $("introH").textContent = __t`今日の仕込み ${S.label}`;
+      $("introRules").innerHTML = __t`毎日1問、<b>遊んでいる人みんなが同じ問題</b>です。月曜がいちばんやさしく、日曜がいちばん難しくなります。<br>今日はじめて解くと、財布にごほうび。「友達と比べる」で手数を比べられます。<br>` + $("introRules").innerHTML;
+      $("introRec").innerHTML = recBox(__("今日の記録"), pd && pd.best ? [[__("今日のベスト"), __t`${pd.best}手`, 1], [__("星"), "★".repeat(pd.st) + "☆".repeat(3 - pd.st)]] : [], __("今日はまだ解いていません"));
     } else {
     const best = save.prep.best[S.pid], st = save.prep.stars[S.pid] || 0;
-    $("introRec").innerHTML = recBox(`${S.id} の記録`, best ? [["ベスト", `${best}手`, 1], ["星", "★".repeat(st) + "☆".repeat(3-st)]] : [], "まだ記録はありません"); }
+    $("introRec").innerHTML = recBox(__t`${S.id} の記録`, best ? [[__("ベスト"), __t`${best}手`, 1], [__("星"), "★".repeat(st) + "☆".repeat(3-st)]] : [], __("まだ記録はありません")); }
     $("intro").classList.remove("hidden"); bgm("prep"); return;
   }
   if (S.mode === "event") return evIntro();
   if (S.mode === "endless"){
-    $("introH").textContent = "エンドレス営業";
-    $("introGoal").textContent = `ハート3つ・ベスト ${save.endless.best ? yen(save.endless.best) : "まだなし"}（最高レベル${save.endless.lv || 0}）`;
-    $("introRules").innerHTML = `・お客さんが途切れずにやってきます。<b>帰らせるとハートが1つ減り</b>、全部なくなったら閉店です<br>
+    $("introH").textContent = __("エンドレス営業");
+    $("introGoal").textContent = __t`ハート3つ・ベスト ${save.endless.best ? yen(save.endless.best) : __("まだなし")}（最高レベル${save.endless.lv || 0}）`;
+    $("introRules").innerHTML = __t`・お客さんが途切れずにやってきます。<b>帰らせるとハートが1つ減り</b>、全部なくなったら閉店です<br>
       ・5人満足させるごとにレベルアップ。色が増えたり、急ぎのお客さんや？の色、団体さんが出てきます<br>
       ・5レベルごとにハートが1つ回復します（最大3つ）<br>・<b>売上は記録用</b>で、財布やランクには入りません。代わりに、レベルや売上が目標に届くと<b>1回だけ到達ほうび</b>（お金・称号・インテリア）がもらえます`;
     const e = save.endless, runs = e.runs || [];
-    $("introRec").innerHTML = recBox("エンドレスの記録",
-      e.best ? [["ベスト売上", yen(e.best), 1], ["最高レベル", `レベル${e.lv||0}`], ["最多のお客さん", `${e.served||0}人`], ["最高連続", `${e.combo||0}連続`], ["挑戦した回数", `${e.plays||0}回`]]
-        .concat(runs.map((r, k) => [`${k+1}位　${md(r.t)}`, `${yen(r.m)}・Lv${r.lv}・${r.sv}人`])) : [], "まだ記録はありません") + rewardBox(["elv","emon"]);
+    $("introRec").innerHTML = recBox(__("エンドレスの記録"),
+      e.best ? [[__("ベスト売上"), yen(e.best), 1], [__("最高レベル"), __t`レベル${e.lv||0}`], [__("最多のお客さん"), __t`${e.served||0}人`], [__("最高連続"), __t`${e.combo||0}連続`], [__("挑戦した回数"), __t`${e.plays||0}回`]]
+        .concat(runs.map((r, k) => [__t`${k+1}位　${md(r.t)}`, __t`${yen(r.m)}・Lv${r.lv}・${r.sv}人`])) : [], __("まだ記録はありません")) + rewardBox(["elv","emon"]);
     $("intro").classList.remove("hidden"); return;
   }
   if (S.mode === "daily"){
-    const dd = save.daily.key === S.key ? save.daily : {}, names = {hide:"？の色", rush:"急ぎのお客さん", ice:"寒波（瓶が凍る）", supply:"仕入れ制限と団体さん", keg:"ドリンクジャグ", lock:"カギつき瓶", dark:"停電"};
-    $("introH").textContent = `日替わり特別営業　${S.label}`;
-    $("introGoal").textContent = `目標 ${yen(S.goal)}・お客さん ${S.guests}人・${WORLDS[S.w-1].name}`;
-    $("introRules").innerHTML = `今日のお題：<b>${S.colors}色・${S.gm.map(g => names[g]).join("＋")}</b><br>
+    const dd = save.daily.key === S.key ? save.daily : {}, names = {hide:__("？の色"), rush:__("急ぎのお客さん"), ice:__("寒波（瓶が凍る）"), supply:__("仕入れ制限と団体さん"), keg:__("ドリンクジャグ"), lock:__("カギつき瓶"), dark:__("停電")};
+    $("introH").textContent = __t`日替わり特別営業　${S.label}`;
+    $("introGoal").textContent = __t`目標 ${yen(S.goal)}・お客さん ${S.guests}人・${WORLDS[S.w-1].name}`;
+    $("introRules").innerHTML = __t`今日のお題：<b>${S.colors}色・${S.gm.map(g => names[g]).join(__("＋"))}</b><br>
       ・最初の棚とお客さんの流れは<b>今日遊ぶ人みんな同じ</b>です。友達と売上を比べてみよう<br>
-      ・その日はじめて目標を達成すると、<b>売上の半分の日替わりボーナス</b>がもらえます${dd.bonus ? "（今日は受け取り済み）" : ""}<br>
+      ・その日はじめて目標を達成すると、<b>売上の半分の日替わりボーナス</b>がもらえます${dd.bonus ? __("（今日は受け取り済み）") : ""}<br>
       ・何回でも挑戦できます<br>・日付が変わるとお題が変わります`;
     const hist = Object.entries(save.dailyHist || {}).sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, 7);
-    $("introRec").innerHTML = recBox("日替わりの記録（最近7日）", hist.map(([k, h]) => [`${+k.slice(5,7)}/${+k.slice(8)}${k === S.key ? "（今日）" : ""}`, `${yen(h.best)} ${"★".repeat(h.st||0) || "—"}`, k === S.key]), "まだ記録はありません") +
-      (save.dailyClears ? `<div class="set-p" style="margin:-8px 0 12px">目標を達成した日：合計 ${save.dailyClears}日</div>` : "") + rewardBox(["day"]);
+    $("introRec").innerHTML = recBox(__("日替わりの記録（最近7日）"), hist.map(([k, h]) => [`${+k.slice(5,7)}/${+k.slice(8)}${k === S.key ? __("（今日）") : ""}`, `${yen(h.best)} ${"★".repeat(h.st||0) || "—"}`, k === S.key]), __("まだ記録はありません")) +
+      (save.dailyClears ? __t`<div class="set-p" style="margin:-8px 0 12px">目標を達成した日：合計 ${save.dailyClears}日</div>` : "") + rewardBox(["day"]);
     $("intro").classList.remove("hidden"); return;
   }
-  $("introH").textContent = `${S.id}　${WORLDS[S.w-1].name}`;
-  $("introGoal").textContent = `目標 ${yen(S.goal)}・お客さん ${S.guests}人`;
-  $("introRules").innerHTML = i === 0 ? `
+  $("introH").textContent = __t`${S.id}　${WORLDS[S.w-1].name}`;
+  $("introGoal").textContent = __t`目標 ${yen(S.goal)}・お客さん ${S.guests}人`;
+  $("introRules").innerHTML = i === 0 ? __t`
     ・瓶をタップ → 別の瓶をタップで注ぎます<br>
     ・同じ色が4杯たまると<b>栓をして満タン瓶</b>のできあがり<br>
     ・満タン瓶は、その色を頼んだお客さんに自動で渡ります。注文がなければ棚で待機します<br>
@@ -209,11 +209,11 @@ function showIntro(i){
     ・空き瓶が足りないときは、プレイ中に財布のお金で空き瓶を追加できます（1ステージ2本まで）<br>
     ・こまったら瓶を選んで「流し」へ（1杯 ${yen(DUMP_COST)}）<br>
     ・財布に入るのは<b>利益</b>です。売上から、仕入れ代（1回 ${yen(SUPPLY_COST)}）と家賃・光熱費（${yen(rentOf(S))}）を引いた分です` :
-    (S.n === 1 && WORLDS[S.w-1].note ? `<b>新しいお店：</b>${WORLDS[S.w-1].note}<br><br>` : "") +
-    `${S.colors}色・注文は${S.ord[0] === S.ord[1] ? S.ord[0] : S.ord[0]+"〜"+S.ord[1]}本・${S.seats}席${S.hide ? "・？の色あり" : ""}${S.rush ? "・急ぎのお客さん" : ""}${S.ice ? "・寒波（瓶が凍る）" : ""}${S.keg ? "・ドリンクジャグ" : ""}${S.lock ? "・カギつき瓶" : ""}${S.dark ? "・停電" : ""}${S.cocktail ? "・レインボー" : ""}${S.supply ? `・仕入れ${S.supply}回まで` : ""}${S.vip ? "・団体さん" : ""}<br>★2 は ${yen(S.goal*STAR2)}、★3 は ${yen(S.goal*STAR3)} 以上<br>経費：仕入れ1回 ${yen(SUPPLY_COST)}・家賃 ${yen(rentOf(S))}（財布に入るのは売上から経費を引いた利益）`;
+    (S.n === 1 && WORLDS[S.w-1].note ? __t`<b>新しいお店：</b>${WORLDS[S.w-1].note}<br><br>` : "") +
+    __t`${S.colors}色・注文は${S.ord[0] === S.ord[1] ? S.ord[0] : S.ord[0]+__("〜")+S.ord[1]}本・${S.seats}席${S.hide ? __("・？の色あり") : ""}${S.rush ? __("・急ぎのお客さん") : ""}${S.ice ? __("・寒波（瓶が凍る）") : ""}${S.keg ? __("・ドリンクジャグ") : ""}${S.lock ? __("・カギつき瓶") : ""}${S.dark ? __("・停電") : ""}${S.cocktail ? __("・レインボー") : ""}${S.supply ? __t`・仕入れ${S.supply}回まで` : ""}${S.vip ? __("・団体さん") : ""}<br>★2 は ${yen(S.goal*STAR2)}、★3 は ${yen(S.goal*STAR3)} 以上<br>経費：仕入れ1回 ${yen(SUPPLY_COST)}・家賃 ${yen(rentOf(S))}（財布に入るのは売上から経費を引いた利益）`;
   const r = stageRec(S.id), stn = save.stars[S.id] || 0;
-  $("introRec").innerHTML = recBox(`${S.id} の記録`, r ? [["ベスト売上", yen(r.best) + (r.bestT ? `（${md(r.bestT)}）` : ""), 1], ["星", "★".repeat(stn) + "☆".repeat(3-stn)]]
-      .concat(r.plays ? [["最高連続", `${r.combo||0}連続`], ["最多のお客さん", `${r.served||0}人`], ["全員満足", `${r.perfect||0}回`], ["遊んだ回数", `${r.plays}回（クリア ${r.clears||0}回）`]] : []) : [], "まだ記録はありません");
+  $("introRec").innerHTML = recBox(__t`${S.id} の記録`, r ? [[__("ベスト売上"), yen(r.best) + (r.bestT ? __t`（${md(r.bestT)}）` : ""), 1], [__("星"), "★".repeat(stn) + "☆".repeat(3-stn)]]
+      .concat(r.plays ? [[__("最高連続"), __t`${r.combo||0}連続`], [__("最多のお客さん"), __t`${r.served||0}人`], [__("全員満足"), __t`${r.perfect||0}回`], [__("遊んだ回数"), __t`${r.plays}回（クリア ${r.clears||0}回）`]] : []) : [], __("まだ記録はありません"));
   $("intro").classList.remove("hidden");
 }
 $("openBtn").onclick = () => { audio(); $("intro").classList.add("hidden"); $("play").classList.remove("hidden"); startStage(stg); };
@@ -223,7 +223,7 @@ $("undoBtn").onclick = () => { audio(); doUndo(); };
 $("sandBtn").onclick = () => { if (S && S.mode === "prep"){ audio(); prepHintGo(); return; }
   if (paused || !running || sandUsed || !has("sand")) return;
   sandUsed = true; seats.forEach(s => { if (s.state === "wait") s.t0 = Math.min(T, s.t0 + 10000); });
-  play("kira", {gain:.6}); floatText(W/2, lay.counterY - 40, "待ち時間 +10秒", "#9ed8f0", 1); hud(); };
+  play("kira", {gain:.6}); floatText(W/2, lay.counterY - 40, __("待ち時間 +10秒"), "#9ed8f0", 1); hud(); };
 $("rackBuy").onclick = () => closeRack(true);
 $("rackNo").onclick = () => closeRack(false);
 // メニューボタン：一時停止して、再開するかマップに戻るかを選ぶ
@@ -231,8 +231,8 @@ function pauseGame(){
   if (!running || !$("pauseOv").classList.contains("hidden")) return;
   $("tutBox").classList.add("hidden");
   paused = true; sel = -1;
-  $("pauseP").innerHTML = S.mode === "prep" ? `いま ${prepMoves}手（目安 ${S.par}手）<br><small>やめると、この仕込みは最初からになります</small>` : `時間は止まっています。<br>いまの売上 <b>${yen(money)}</b>` + (S.mode === "endless" ? "" : `（目標 ${yen(S.goal)}）`) + `<br><small>マップに戻ると、このステージの売上は入りません</small>`;
-  $("pauseTop").textContent = S.mode === "prep" ? "仕込みをやめる" : "お店を閉めてマップに戻る";
+  $("pauseP").innerHTML = S.mode === "prep" ? __t`いま ${prepMoves}手（目安 ${S.par}手）<br><small>やめると、この仕込みは最初からになります</small>` : __t`時間は止まっています。<br>いまの売上 <b>${yen(money)}</b>` + (S.mode === "endless" ? "" : __t`（目標 ${yen(S.goal)}）`) + __t`<br><small>マップに戻ると、このステージの売上は入りません</small>`;
+  $("pauseTop").textContent = S.mode === "prep" ? __("仕込みをやめる") : __("お店を閉めてマップに戻る");
   $("pauseRetry").classList.remove("hidden");
   $("pauseOv").classList.remove("hidden"); play("pick", {gain:.4});
 }
@@ -240,24 +240,24 @@ function pauseGame(){
 function addDrinkList(){
   if (!S || S.mode === "prep" || $("intro").classList.contains("hidden") || $("introRules").querySelector(".drinks")) return;
   const pal = [...Array(S.colors).keys()];
-  $("introRules").insertAdjacentHTML("beforeend", `<div class="drinks"><b>このお店の飲み物</b>` + pal.map(c => `<span><i style="background:${COLORS[c]}"></i>${drinkName(c)}</span>`).join("") + `</div>`);
+  $("introRules").insertAdjacentHTML("beforeend", __t`<div class="drinks"><b>このお店の飲み物</b>` + pal.map(c => `<span><i style="background:${COLORS[c]}"></i>${drinkName(c)}</span>`).join("") + `</div>`);
 }
 /* ---------- しかけ・お客さんの初回の説明（1回だけ） ---------- */
 const TIPS = {
-  hide:     ["❓", "？の色", "瓶の下のほうの色が「？」で隠れています。上の色を注ぎ出すと見えます。<br>満タンになった瓶は、隠れていた色も見えて栓がされます。"],
-  ice:      ["❄️", "寒波", "ときどき寒波が来て、瓶が1本凍ります。凍った瓶は注ぐことも注がれることもできません。<br>「寒波が来る！」と出たら、3秒のうちに中身を移せば逃がせます。12秒で溶け、満タン瓶を渡すたびに4秒早まります。"],
-  supply:   ["⚓", "仕入れは回数まで", "仕入れ台を使える回数に限りがあります（残りは仕入れ台に表示）。<br>流しに捨てる量を減らして、大事に使いましょう。"],
-  cocktail: ["🌈", "レインボー", "レインボーのお客さんには、グラスに<b>下から順に</b>注文どおりの色を1杯ずつ重ねます。グラスはレインボーの注文が来るまで使えません。注げるのは、グラスの下に出る「次：〇〇」の色だけです。<br>お客さんが帰ってしまって中身が残ったら、グラスを選んで流しへ。"],
-  keg:      ["🥤", "ドリンクジャグ", "ジャグには8杯（瓶2本分）入ります。1色で満タンにすると栓がされ、その色の注文を2人分出せます。<br>ジャグから出した注文は代金1.3倍（ジャグ出し）。"],
-  lock:     ["🔒", "カギつき瓶", "カギのかかった瓶は使えません。<br>カギと同じ色の瓶を満タンにするか、30秒たつと開きます。"],
-  dark:     ["🔦", "停電", "ときどき7秒間停電して、瓶の色が見えなくなります。灯台の光が当たった瓶だけ見えます。<br>「停電しそう…」と出たら、先に注ぐ瓶を決めておきましょう。"],
-  happy:    ["🎉", "ハッピーアワー", "20秒だけ、代金が1.5倍になります。どんどん出しましょう！"],
-  regular:  ["😊", "常連さん", "緑の札のお客さんは常連さん。待てる時間が長め（1.4倍）で、チップが2倍です。"],
-  critic:   ["🎩", "評論家", "紫の札のお客さんは評論家。待てる時間が少し短めですが、満足させると代金2.5倍です。"],
-  rush:     ["⏱️", "急ぎのお客さん", "赤い札のお客さんは急ぎ。待てる時間が短い（0.6倍）かわりに、代金1.4倍です。"],
-  fav:      ["💗", "大好物", "お客さんにはそれぞれ好きな色があります。ハートの印のお客さんは、注文に好きな色が入っていて代金1.2倍。<br>好きな色はお客さんをタップするか、図鑑で見られます。"],
-  sig:      ["⭐", "看板メニュー", "あなたが決めた看板メニューの注文が来ました！ 代金1.5倍です。<br>看板メニューはプロフィールでいつでも変えられます。"],
-  vip:      ["👥", "団体さん", "黄色の札のお客さんは団体さん。2色を2本ずつ、満タン瓶4本の大口注文です。待てる時間は長めで、代金は2倍。"]
+  hide:     ["❓", __("？の色"), __("瓶の下のほうの色が「？」で隠れています。上の色を注ぎ出すと見えます。<br>満タンになった瓶は、隠れていた色も見えて栓がされます。")],
+  ice:      ["❄️", __("寒波"), __("ときどき寒波が来て、瓶が1本凍ります。凍った瓶は注ぐことも注がれることもできません。<br>「寒波が来る！」と出たら、3秒のうちに中身を移せば逃がせます。12秒で溶け、満タン瓶を渡すたびに4秒早まります。")],
+  supply:   ["⚓", __("仕入れは回数まで"), __("仕入れ台を使える回数に限りがあります（残りは仕入れ台に表示）。<br>流しに捨てる量を減らして、大事に使いましょう。")],
+  cocktail: ["🌈", __("レインボー"), __("レインボーのお客さんには、グラスに<b>下から順に</b>注文どおりの色を1杯ずつ重ねます。グラスはレインボーの注文が来るまで使えません。注げるのは、グラスの下に出る「次：〇〇」の色だけです。<br>お客さんが帰ってしまって中身が残ったら、グラスを選んで流しへ。")],
+  keg:      ["🥤", __("ドリンクジャグ"), __("ジャグには8杯（瓶2本分）入ります。1色で満タンにすると栓がされ、その色の注文を2人分出せます。<br>ジャグから出した注文は代金1.3倍（ジャグ出し）。")],
+  lock:     ["🔒", __("カギつき瓶"), __("カギのかかった瓶は使えません。<br>カギと同じ色の瓶を満タンにするか、30秒たつと開きます。")],
+  dark:     ["🔦", __("停電"), __("ときどき7秒間停電して、瓶の色が見えなくなります。灯台の光が当たった瓶だけ見えます。<br>「停電しそう…」と出たら、先に注ぐ瓶を決めておきましょう。")],
+  happy:    ["🎉", __("ハッピーアワー"), __("20秒だけ、代金が1.5倍になります。どんどん出しましょう！")],
+  regular:  ["😊", __("常連さん"), __("緑の札のお客さんは常連さん。待てる時間が長め（1.4倍）で、チップが2倍です。")],
+  critic:   ["🎩", __("評論家"), __("紫の札のお客さんは評論家。待てる時間が少し短めですが、満足させると代金2.5倍です。")],
+  rush:     ["⏱️", __("急ぎのお客さん"), __("赤い札のお客さんは急ぎ。待てる時間が短い（0.6倍）かわりに、代金1.4倍です。")],
+  fav:      ["💗", __("大好物"), __("お客さんにはそれぞれ好きな色があります。ハートの印のお客さんは、注文に好きな色が入っていて代金1.2倍。<br>好きな色はお客さんをタップするか、図鑑で見られます。")],
+  sig:      ["⭐", __("看板メニュー"), __("あなたが決めた看板メニューの注文が来ました！ 代金1.5倍です。<br>看板メニューはプロフィールでいつでも変えられます。")],
+  vip:      ["👥", __("団体さん"), __("黄色の札のお客さんは団体さん。2色を2本ずつ、満タン瓶4本の大口注文です。待てる時間は長めで、代金は2倍。")]
 };
 const TIP_ORDER = ["hide", "ice", "supply", "cocktail", "keg", "lock", "dark", "happy", "rush", "vip", "critic", "regular", "sig", "fav"];
 // 前から遊んでいる人は、クリア済みのステージに出てきたものは知っているとみなす
@@ -284,9 +284,9 @@ function tipNeed(){
 function tipCheck(){
   if (!running || paused || ended || tut || tipOpen || window.__bot || window.__noTips || performance.now() < tipT) return; tipT = performance.now() + 300;
   const k = tipNeed(); if (!k) return;
-  const [ic, name, desc] = TIPS[k] || (() => { const e = evNow(); return [e.ic, e.chara.name, `${e.name}のあいだだけ来る、特別なお客さんです。<br>代金2倍で、満足させると${e.mark}が1つもらえます（${e.mark}をためると限定の小物と称号）。`]; })(); tipOpen = k; save.tips = save.tips || {}; save.tips[k] = 1; persist();
+  const [ic, name, desc] = TIPS[k] || (() => { const e = evNow(); return [e.ic, e.chara.name, __t`${e.name}のあいだだけ来る、特別なお客さんです。<br>代金2倍で、満足させると${e.mark}が1つもらえます（${e.mark}をためると限定の小物と称号）。`]; })(); tipOpen = k; save.tips = save.tips || {}; save.tips[k] = 1; persist();
   paused = true; sel = -1;
-  $("tipIc").textContent = ic; $("tipH").textContent = name; $("tipP").innerHTML = desc + `<br><small>（時間は止まっています。一時停止メニューの「お客さん・しかけの説明」でいつでも見られます）</small>`;
+  $("tipIc").textContent = ic; $("tipH").textContent = name; $("tipP").innerHTML = desc + __t`<br><small>（時間は止まっています。一時停止メニューの「お客さん・しかけの説明」でいつでも見られます）</small>`;
   $("tipOv").classList.remove("hidden"); play("kira", {gain:.35});
 }
 function closeTip(){ $("tipOv").classList.add("hidden"); tipOpen = null; if ($("pauseOv").classList.contains("hidden") && $("rackAsk").classList.contains("hidden")) paused = false; lastTs = 0; tipT = performance.now() + 600; }
@@ -309,7 +309,7 @@ function showMap(){
   running = false;
   ["play","intro","result","shop","trophies","evShop"].forEach(id => $(id).classList.add("hidden")); $("map").classList.remove("hidden");
   $("walletV").textContent = yen(save.wallet);
-  { const r = rankOf(save.total); $("rankV").textContent = `ランク${r}`; $("titleV").textContent = titleShown();
+  { const r = rankOf(save.total); $("rankV").textContent = __t`ランク${r}`; $("titleV").textContent = titleShown();
     $("rankBar").style.width = r >= RANK_MAX ? "100%" : Math.min(100, (save.total - rankReq(r))/(rankReq(r+1) - rankReq(r))*100) + "%"; }
   const wbox = $("worlds"); wbox.innerHTML = ""; let next = 0;
   for (let i=0;i<STAGES.length;i++){ if (unlocked(i)) next = i; }
@@ -318,25 +318,25 @@ function showMap(){
     const list = STAGES.map((st,i) => ({st, i})).filter(o => o.st.w === wd.w), open = unlocked(list[0].i);
     let total = 0; list.forEach(o => total += save.stars[o.st.id] || 0);
     const sec = document.createElement("div"); sec.className = "world" + (open ? "" : " soon");
-    sec.innerHTML = `<h2><span class="wn">ワールド${wd.w}　${wd.name}</span><small>${open ? `★ ${total} / ${list.length*3}` : "🔒"}</small></h2>` + (open ? "" : `<p>${STAGES[list[0].i-1].id} をクリアするとオープンします。</p>`);
+    sec.innerHTML = __t`<h2><span class="wn">ワールド${wd.w}　${wd.name}</span><small>${open ? `★ ${total} / ${list.length*3}` : "🔒"}</small></h2>` + (open ? "" : __t`<p>${STAGES[list[0].i-1].id} をクリアするとオープンします。</p>`);
     const grid = document.createElement("div"); grid.className = "stages";
     list.forEach(({st, i}) => {
       const s2 = save.stars[st.id] || 0, lock = !unlocked(i);
       const b = document.createElement("button"); b.className = "sbtn" + (lock ? " locked" : "") + (i === next ? " next" : "");
       const bst = (stageRec(st.id) || {}).best;
       b.innerHTML = `<span class="n">${st.id}</span><span class="s">${lock ? "🔒" : "★".repeat(s2) + "☆".repeat(3-s2)}</span><span class="b">${!lock && bst ? yen(bst) : ""}</span>`;
-      b.setAttribute("aria-label", `ステージ ${st.id}` + (lock ? "（まだ遊べません）" : `（★${s2}）`));
+      b.setAttribute("aria-label", __t`ステージ ${st.id}` + (lock ? __("（まだ遊べません）") : __t`（★${s2}）`));
       b.onclick = () => { audio(); if (lock){ play("bad", {gain:.3}); return; } showIntro(i); };
       grid.appendChild(b);
     });
     if (open) sec.appendChild(grid);
     wbox.appendChild(sec);
   });
-  $("contBtn").textContent = `${STAGES[next].id} をはじめる`; $("contBtn").onclick = () => { audio(); showIntro(next); };
+  $("contBtn").textContent = __t`${STAGES[next].id} をはじめる`; $("contBtn").onclick = () => { audio(); showIntro(next); };
   const sp = $("specials"); sp.innerHTML = "";
   const dd = save.daily.key === todayKey() ? save.daily : {}, td = todayJST();
-  [["endless","🌙","エンドレス営業", specialOpen("endless") ? (save.endless.best ? `ベスト <em>${yen(save.endless.best)}</em><br>最高レベル${save.endless.lv}` : "ハートが尽きるまで<br>どこまで行ける？") : "1-8 をクリアで解放"],
-   ["daily","📅",`日替わり ${td.m}/${td.d}`, specialOpen("daily") ? (dd.bonus ? `今日のベスト <em>${yen(dd.best)}</em><br>ボーナス受け取り済み` : dd.best ? `今日のベスト <em>${yen(dd.best)}</em><br>目標達成でボーナス` : "毎日ちがうお題<br>目標達成でボーナス") : "2-8 をクリアで解放"]]
+  [["endless","🌙",__("エンドレス営業"), specialOpen("endless") ? (save.endless.best ? __t`ベスト <em>${yen(save.endless.best)}</em><br>最高レベル${save.endless.lv}` : __("ハートが尽きるまで<br>どこまで行ける？")) : __("1-8 をクリアで解放")],
+   ["daily","📅",__t`日替わり ${td.m}/${td.d}`, specialOpen("daily") ? (dd.bonus ? __t`今日のベスト <em>${yen(dd.best)}</em><br>ボーナス受け取り済み` : dd.best ? __t`今日のベスト <em>${yen(dd.best)}</em><br>目標達成でボーナス` : __("毎日ちがうお題<br>目標達成でボーナス")) : __("2-8 をクリアで解放")]]
   .forEach(([k, ic, name, sub]) => {
     const open = specialOpen(k), b = document.createElement("button"); b.className = "spbtn" + (open ? "" : " locked");
     b.innerHTML = `<span class="ic">${open ? ic : "🔒"}</span><b>${name}</b><small>${sub}</small>`;
@@ -344,7 +344,7 @@ function showMap(){
     sp.appendChild(b);
   });
   { const cl = Object.keys(save.prep.stars).length, open = prepOpen(), b = $("prepBtn"); b.classList.toggle("locked", !open);
-    $("prepSub").textContent = open ? (cl ? `クリア ${cl} / ${PREP_CH.length*PREP_N}問・★${Object.values(save.prep.stars).reduce((a,b)=>a+b,0)}` : "時間制限なし。全部の瓶を1色ずつそろえよう") + (pdToday() && pdToday().best ? "・今日の1問 ✓" : "・今日の1問あり") : "1-1 をクリアで解放";
+    $("prepSub").textContent = open ? (cl ? __t`クリア ${cl} / ${PREP_CH.length*PREP_N}問・★${Object.values(save.prep.stars).reduce((a,b)=>a+b,0)}` : __("時間制限なし。全部の瓶を1色ずつそろえよう")) + (pdToday() && pdToday().best ? __("・今日の1問 ✓") : __("・今日の1問あり")) : __("1-1 をクリアで解放");
     b.onclick = () => { audio(); if (!open){ play("bad", {gain:.3}); return; } openPrepSel(); }; }
   $("prepSel").classList.add("hidden");
   bgm("map");
@@ -354,18 +354,18 @@ function showMap(){
   const days = save.backupT ? Math.floor((Date.now() - save.backupT)/864e5) : null, gain = save.total - (save.backupTotal||0);
   const need = save.total >= 3000 && gain >= Math.max(3000, save.total*.1) && (days === null || days >= 7);
   $("bkupBtn").classList.toggle("hidden", !need);
-  if (need) $("bkupBtn").innerHTML = `💾<span>${days === null ? "まだ引き継ぎコードを保存していません。" : `前回のバックアップから<b>${days}日</b>たちました。`}機種変更などに備えて、<b>ここをタップ</b>して保存しておくと安心です</span>`;
+  if (need) $("bkupBtn").innerHTML = __t`💾<span>${days === null ? __("まだ引き継ぎコードを保存していません。") : __t`前回のバックアップから<b>${days}日</b>たちました。`}機種変更などに備えて、<b>ここをタップ</b>して保存しておくと安心です</span>`;
 }
 /* ---------- 設定・データの引き継ぎ ---------- */
 function renderSettings(){
-  $("liteTog").textContent = save.lite ? "オン" : "オフ"; $("liteTog").classList.toggle("on", !!save.lite);
-  $("cbTog").textContent = save.cb ? "オン" : "オフ"; $("cbTog").classList.toggle("on", !!save.cb);
-  $("sndTog").textContent = save.sound ? "オン" : "オフ"; $("sndTog").classList.toggle("on", save.sound);
+  $("liteTog").textContent = save.lite ? __("オン") : __("オフ"); $("liteTog").classList.toggle("on", !!save.lite);
+  $("cbTog").textContent = save.cb ? __("オン") : __("オフ"); $("cbTog").classList.toggle("on", !!save.cb);
+  $("sndTog").textContent = save.sound ? __("オン") : __("オフ"); $("sndTog").classList.toggle("on", save.sound);
   $("bgmVol").value = Math.round(save.bgmVol*100); $("bgmOut").textContent = $("bgmVol").value;
   $("seVol").value = Math.round(save.seVol*100); $("seOut").textContent = $("seVol").value;
   const p = $("protV"), last = save.backupT ? new Date(save.backupT) : null;
-  p.innerHTML = (protectedOK ? "🛡️ 記録の保護：オン（ブラウザが勝手に消さない設定です）" : "⚠️ 記録の保護：オフ（ホーム画面に追加して遊ぶと守られやすくなります）") +
-    `<br>💾 前回のバックアップ：${last ? `${last.getMonth()+1}月${last.getDate()}日` : "まだありません"}`;
+  p.innerHTML = (protectedOK ? __("🛡️ 記録の保護：オン（ブラウザが勝手に消さない設定です）") : __("⚠️ 記録の保護：オフ（ホーム画面に追加して遊ぶと守られやすくなります）")) +
+    __t`<br>💾 前回のバックアップ：${last ? __t`${last.getMonth()+1}月${last.getDate()}日` : __("まだありません")}`;
   p.style.color = protectedOK ? "#2f7d32" : "#a0522d";
 }
 const markBackup = () => { save.backupT = Date.now(); save.backupTotal = save.total; persist(); renderSettings(); $("bkupBtn").classList.add("hidden"); };
@@ -389,24 +389,24 @@ function importCode(txt){
 }
 const xmsg = (m, ng) => { $("xferMsg").textContent = m; $("xferMsg").classList.toggle("ng", !!ng); };
 $("xferCopy").onclick = () => { const c = exportCode(); $("xferTxt").value = c;
-  copyText(c, $("xferTxt")).then(ok => { if (ok) markBackup(); xmsg(ok ? "引き継ぎコードをコピーしました。メモなどに貼って保存してください" : "下の枠のコードを長押しでコピーしてください", !ok); }); };
+  copyText(c, $("xferTxt")).then(ok => { if (ok) markBackup(); xmsg(ok ? __("引き継ぎコードをコピーしました。メモなどに貼って保存してください") : __("下の枠のコードを長押しでコピーしてください"), !ok); }); };
 $("xferFile").onclick = () => { const c = exportCode(), t = todayJST(), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([c], {type:"text/plain"})); a.download = `gochumon-mantan-${t.y}${String(t.m).padStart(2,"0")}${String(t.d).padStart(2,"0")}.txt`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); markBackup(); xmsg("ファイルに保存しました"); };
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); markBackup(); xmsg(__("ファイルに保存しました")); };
 function askImport(o){
   const r = rankOf(o.total || 0);
-  $("cfH").textContent = "読み込みますか？";
-  $("cfP").innerHTML = `読み込むデータ：ランク${r}・財布 ${yen(o.wallet)}・★${Object.values(o.stars||{}).reduce((a,b)=>a+b,0)}<br><b>いまのデータは上書きされます。</b>`;
-  $("cfYes").textContent = "読み込む";
-  cfAction = () => { save = loadSave(o); ensureProfile(); persist(); applyVolume(); renderSettings(); xmsg("読み込みました！"); showMap(); $("settings").classList.remove("hidden"); };
+  $("cfH").textContent = __("読み込みますか？");
+  $("cfP").innerHTML = __t`読み込むデータ：ランク${r}・財布 ${yen(o.wallet)}・★${Object.values(o.stars||{}).reduce((a,b)=>a+b,0)}<br><b>いまのデータは上書きされます。</b>`;
+  $("cfYes").textContent = __("読み込む");
+  cfAction = () => { save = loadSave(o); ensureProfile(); persist(); applyVolume(); renderSettings(); xmsg(__("読み込みました！")); showMap(); $("settings").classList.remove("hidden"); };
   $("confirm").classList.remove("hidden");
 }
-$("xferLoad").onclick = () => { const o = importCode($("xferTxt").value); if (!o) return xmsg("コードが正しくありません。全部コピーできているか確かめてください", true); askImport(o); };
+$("xferLoad").onclick = () => { const o = importCode($("xferTxt").value); if (!o) return xmsg(__("コードが正しくありません。全部コピーできているか確かめてください"), true); askImport(o); };
 $("xferPick").onclick = () => $("xferIn").click();
-$("xferIn").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { e.target.value = ""; const o = importCode(t); if (!o) return xmsg("このファイルは引き継ぎデータではないようです", true); askImport(o); }); };
+$("xferIn").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { e.target.value = ""; const o = importCode(t); if (!o) return xmsg(__("このファイルは引き継ぎデータではないようです"), true); askImport(o); }); };
 $("wipeBtn").onclick = () => { const b = $("wipeBtn");
-  if (b.dataset.c){ const keep = {sound: save.sound, bgmVol: save.bgmVol, seVol: save.seVol}; save = Object.assign(fresh(), keep); ensureProfile(); persist(); delete b.dataset.c; b.textContent = "記録を消す"; showMap(); }
-  else { b.dataset.c = "1"; b.textContent = "もう一度押すと財布も全部消えます"; setTimeout(() => { delete b.dataset.c; b.textContent = "記録を消す"; }, 3000); } };
+  if (b.dataset.c){ const keep = {sound: save.sound, bgmVol: save.bgmVol, seVol: save.seVol}; save = Object.assign(fresh(), keep); ensureProfile(); persist(); delete b.dataset.c; b.textContent = __("記録を消す"); showMap(); }
+  else { b.dataset.c = "1"; b.textContent = __("もう一度押すと財布も全部消えます"); setTimeout(() => { delete b.dataset.c; b.textContent = __("記録を消す"); }, 3000); } };
 function drawHero(){
   const c = $("heroCv"), x = c.getContext("2d"); x.clearRect(0,0,520,320);
   const rm = ROOMS.find(r => r.id === save.room) || ROOMS[0];
@@ -448,64 +448,64 @@ const COS = [
   {t:"ava", id:12, src:"shop", cost:60000, rank:12},
   {t:"ava", id:13, src:"reward"},
   // 小物
-  {t:"acc", id:"none", name:"なし", src:"free"}, {t:"acc", id:"bowtie", name:"蝶ネクタイ", src:"free"}, {t:"acc", id:"ribbon", name:"リボン", src:"free"}, {t:"acc", id:"glasses", name:"めがね", src:"free"},
-  {t:"acc", id:"beret",   name:"ベレー帽",     src:"rank", rank:5},
-  {t:"acc", id:"tophat",  name:"シルクハット", src:"rank", rank:10},
-  {t:"acc", id:"crown",   name:"王冠",         src:"rank", rank:20},
-  {t:"acc", id:"scarf",   name:"マフラー",     src:"shop", cost:5000},
-  {t:"acc", id:"hachi",   name:"ねじりはちまき", src:"shop", cost:8000},
-  {t:"acc", id:"knit",    name:"ニット帽",     src:"shop", cost:10000},
-  {t:"acc", id:"phones",  name:"ヘッドホン",   src:"shop", cost:12000},
-  {t:"acc", id:"shades",  name:"サングラス",   src:"shop", cost:15000},
-  {t:"acc", id:"captain", name:"船長帽",       src:"shop", cost:25000, rank:10},
-  {t:"acc", id:"chef",    name:"シェフ帽",     src:"shop", cost:30000, rank:12},
-  {t:"acc", id:"star",    name:"星のピン",     src:"reward"},
-  {t:"acc", id:"hearts",  name:"ハートめがね", src:"reward"},
-  {t:"acc", id:"flower",  name:"花かんむり",   src:"reward"},
-  {t:"acc", id:"halo",    name:"天使の輪",     src:"reward"},
-  {t:"acc", id:"monocle", name:"片めがね",     src:"reward"},
-  {t:"acc", id:"sakura",  name:"桜のかんざし",   src:"event", ev:"hanami"},
-  {t:"acc", id:"dango",   name:"花見だんご",     src:"event", ev:"hanami"},
-  {t:"acc", id:"choco", name:"チョコのピン", src:"event", ev:"valentine"},
-  {t:"acc", id:"lovebox", name:"ハートの箱", src:"event", ev:"valentine"},
-  {t:"acc", id:"nanohana", name:"菜の花のかんざし", src:"event", ev:"hina"},
-  {t:"acc", id:"bonbori", name:"ぼんぼり", src:"event", ev:"hina"},
-  {t:"acc", id:"koi", name:"こいのぼりのピン", src:"event", ev:"kodomo"},
-  {t:"acc", id:"kashiwa", name:"かしわの葉", src:"event", ev:"kodomo"},
-  {t:"acc", id:"umbrella", name:"かさの帽子", src:"event", ev:"tsuyu"},
-  {t:"acc", id:"snail", name:"かたつむりのピン", src:"event", ev:"tsuyu"},
-  {t:"acc", id:"star2", name:"星のかざり", src:"event", ev:"tanabata"},
-  {t:"acc", id:"tanzaku", name:"笹かざり", src:"event", ev:"tanabata"},
-  {t:"acc", id:"furin", name:"風鈴", src:"event", ev:"natsu"},
-  {t:"acc", id:"kakigori", name:"かき氷の帽子", src:"event", ev:"natsu"},
-  {t:"acc", id:"moon", name:"お月さまの帽子", src:"event", ev:"tsukimi"},
-  {t:"acc", id:"susuki", name:"すすき", src:"event", ev:"tsukimi"},
-  {t:"acc", id:"momiji", name:"もみじのピン", src:"event", ev:"harvest"},
-  {t:"acc", id:"kuri", name:"くりのピン", src:"event", ev:"harvest"},
-  {t:"acc", id:"pumpkin", name:"かぼちゃの帽子", src:"event", ev:"halloween"},
-  {t:"acc", id:"witch",   name:"まほうの帽子",   src:"event", ev:"halloween"},
-  {t:"acc", id:"antler",  name:"トナカイの角",   src:"event", ev:"xmas"},
-  {t:"acc", id:"santa",   name:"サンタの帽子",   src:"event", ev:"xmas"},
-  {t:"acc", id:"sensu",   name:"おめでた扇子",   src:"event", ev:"newyear"},
-  {t:"acc", id:"kagami",  name:"鏡もちの帽子",   src:"event", ev:"newyear"},
+  {t:"acc", id:"none", name:__("なし"), src:"free"}, {t:"acc", id:"bowtie", name:__("蝶ネクタイ"), src:"free"}, {t:"acc", id:"ribbon", name:__("リボン"), src:"free"}, {t:"acc", id:"glasses", name:__("めがね"), src:"free"},
+  {t:"acc", id:"beret",   name:__("ベレー帽"),     src:"rank", rank:5},
+  {t:"acc", id:"tophat",  name:__("シルクハット"), src:"rank", rank:10},
+  {t:"acc", id:"crown",   name:__("王冠"),         src:"rank", rank:20},
+  {t:"acc", id:"scarf",   name:__("マフラー"),     src:"shop", cost:5000},
+  {t:"acc", id:"hachi",   name:__("ねじりはちまき"), src:"shop", cost:8000},
+  {t:"acc", id:"knit",    name:__("ニット帽"),     src:"shop", cost:10000},
+  {t:"acc", id:"phones",  name:__("ヘッドホン"),   src:"shop", cost:12000},
+  {t:"acc", id:"shades",  name:__("サングラス"),   src:"shop", cost:15000},
+  {t:"acc", id:"captain", name:__("船長帽"),       src:"shop", cost:25000, rank:10},
+  {t:"acc", id:"chef",    name:__("シェフ帽"),     src:"shop", cost:30000, rank:12},
+  {t:"acc", id:"star",    name:__("星のピン"),     src:"reward"},
+  {t:"acc", id:"hearts",  name:__("ハートめがね"), src:"reward"},
+  {t:"acc", id:"flower",  name:__("花かんむり"),   src:"reward"},
+  {t:"acc", id:"halo",    name:__("天使の輪"),     src:"reward"},
+  {t:"acc", id:"monocle", name:__("片めがね"),     src:"reward"},
+  {t:"acc", id:"sakura",  name:__("桜のかんざし"),   src:"event", ev:"hanami"},
+  {t:"acc", id:"dango",   name:__("花見だんご"),     src:"event", ev:"hanami"},
+  {t:"acc", id:"choco", name:__("チョコのピン"), src:"event", ev:"valentine"},
+  {t:"acc", id:"lovebox", name:__("ハートの箱"), src:"event", ev:"valentine"},
+  {t:"acc", id:"nanohana", name:__("菜の花のかんざし"), src:"event", ev:"hina"},
+  {t:"acc", id:"bonbori", name:__("ぼんぼり"), src:"event", ev:"hina"},
+  {t:"acc", id:"koi", name:__("こいのぼりのピン"), src:"event", ev:"kodomo"},
+  {t:"acc", id:"kashiwa", name:__("かしわの葉"), src:"event", ev:"kodomo"},
+  {t:"acc", id:"umbrella", name:__("かさの帽子"), src:"event", ev:"tsuyu"},
+  {t:"acc", id:"snail", name:__("かたつむりのピン"), src:"event", ev:"tsuyu"},
+  {t:"acc", id:"star2", name:__("星のかざり"), src:"event", ev:"tanabata"},
+  {t:"acc", id:"tanzaku", name:__("笹かざり"), src:"event", ev:"tanabata"},
+  {t:"acc", id:"furin", name:__("風鈴"), src:"event", ev:"natsu"},
+  {t:"acc", id:"kakigori", name:__("かき氷の帽子"), src:"event", ev:"natsu"},
+  {t:"acc", id:"moon", name:__("お月さまの帽子"), src:"event", ev:"tsukimi"},
+  {t:"acc", id:"susuki", name:__("すすき"), src:"event", ev:"tsukimi"},
+  {t:"acc", id:"momiji", name:__("もみじのピン"), src:"event", ev:"harvest"},
+  {t:"acc", id:"kuri", name:__("くりのピン"), src:"event", ev:"harvest"},
+  {t:"acc", id:"pumpkin", name:__("かぼちゃの帽子"), src:"event", ev:"halloween"},
+  {t:"acc", id:"witch",   name:__("まほうの帽子"),   src:"event", ev:"halloween"},
+  {t:"acc", id:"antler",  name:__("トナカイの角"),   src:"event", ev:"xmas"},
+  {t:"acc", id:"santa",   name:__("サンタの帽子"),   src:"event", ev:"xmas"},
+  {t:"acc", id:"sensu",   name:__("おめでた扇子"),   src:"event", ev:"newyear"},
+  {t:"acc", id:"kagami",  name:__("鏡もちの帽子"),   src:"event", ev:"newyear"},
   // 服
-  {t:"fit", id:"plain",  name:"無地",       src:"free"},
-  {t:"fit", id:"stripe", name:"しましま",   src:"reward"},
-  {t:"fit", id:"dots",   name:"水玉",       src:"shop", cost:6000},
-  {t:"fit", id:"apron",  name:"エプロン",   src:"shop", cost:9000},
-  {t:"fit", id:"sweater",name:"セーター",   src:"shop", cost:12000},
-  {t:"fit", id:"happi",  name:"法被",       src:"reward"},
-  {t:"fit", id:"kimono", name:"着物",       src:"reward"},
-  {t:"fit", id:"lab",    name:"白衣",       src:"reward"},
-  {t:"fit", id:"tux",    name:"タキシード", src:"shop", cost:50000, rank:15},
+  {t:"fit", id:"plain",  name:__("無地"),       src:"free"},
+  {t:"fit", id:"stripe", name:__("しましま"),   src:"reward"},
+  {t:"fit", id:"dots",   name:__("水玉"),       src:"shop", cost:6000},
+  {t:"fit", id:"apron",  name:__("エプロン"),   src:"shop", cost:9000},
+  {t:"fit", id:"sweater",name:__("セーター"),   src:"shop", cost:12000},
+  {t:"fit", id:"happi",  name:__("法被"),       src:"reward"},
+  {t:"fit", id:"kimono", name:__("着物"),       src:"reward"},
+  {t:"fit", id:"lab",    name:__("白衣"),       src:"reward"},
+  {t:"fit", id:"tux",    name:__("タキシード"), src:"shop", cost:50000, rank:15},
 ];
 if (CG) for (let i = COS.length - 1; i >= 0; i--) if (COS[i].src === "event") COS.splice(i, 1); // CrazyGames版はイベントがないので、イベント限定の品は出さない
 const cosName = c => c.t === "ava" ? GNAME[c.id] : c.name;
 const cosKey = c => c.t + ":" + c.id;
 const cosOwned = c => c.src === "free" || (c.src === "rank" && rankOf(save.total) >= c.rank) || (save.cos || []).includes(cosKey(c));
 const cosFind = (t, id) => COS.find(c => c.t === t && c.id === id);
-function cosHow(c){ if (c.src === "event"){ const e = EVENTS.find(x => x.id === c.ev); return e ? `イベント「${e.name}」（毎年${e.from[0]}/${e.from[1]}〜${e.to[0]}/${e.to[1]}）でもらえる` : ""; } if (c.src === "rank") return `ランク${c.rank}で解放`; if (c.src === "shop") return `ショップ「店主」で ${yen(c.cost)}` + (c.rank ? `（ランク${c.rank}〜）` : "");
-  const r = REWARDS.find(x => x.give.cos === cosKey(c)); return r ? `${KNAME[r.k](r.v)}でもらえる` : ""; }
+function cosHow(c){ if (c.src === "event"){ const e = EVENTS.find(x => x.id === c.ev); return e ? __t`イベント「${e.name}」（毎年${e.from[0]}/${e.from[1]}〜${e.to[0]}/${e.to[1]}）でもらえる` : ""; } if (c.src === "rank") return __t`ランク${c.rank}で解放`; if (c.src === "shop") return __t`ショップ「店主」で ${yen(c.cost)}` + (c.rank ? __t`（ランク${c.rank}〜）` : "");
+  const r = REWARDS.find(x => x.give.cos === cosKey(c)); return r ? __t`${KNAME[r.k](r.v)}でもらえる` : ""; }
 function countDay(){ const k = todayKey(); if (save.lastDay !== k){ save.lastDay = k; save.playDays = (save.playDays||0) + 1; } }
 // 小物（アバターとお客さんで共通。c は顔の中心に移動ずみ）
 function accDraw(c, acc, s, t){
@@ -562,7 +562,7 @@ function drawAvatar(c, p, x, y, s, t){
     case "apron": c.fillStyle = "#fffaf0"; rr(c, -s*.3, s*.48, s*.6, s*.8, s*.08); c.fill(); c.strokeStyle = "#fffaf0"; c.lineWidth = s*.04; c.beginPath(); c.moveTo(-s*.3, s*.5); c.lineTo(-s*.15, s*.42); c.moveTo(s*.3, s*.5); c.lineTo(s*.15, s*.42); c.stroke(); break;
     case "sweater": c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = s*.03; c.beginPath(); for (let k=-5;k<=5;k++){ c.moveTo(k*s*.11, s*.5); c.lineTo(k*s*.11, s*1.2); } c.stroke(); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(-s*.7, s*.42, s*1.4, s*.08); break;
     case "happi": c.fillStyle = "#fffaf0"; c.beginPath(); c.moveTo(-s*.28, s*.42); c.lineTo(-s*.08, s*1.2); c.lineTo(-s*.18, s*1.2); c.lineTo(-s*.38, s*.42); c.fill(); c.beginPath(); c.moveTo(s*.28, s*.42); c.lineTo(s*.08, s*1.2); c.lineTo(s*.18, s*1.2); c.lineTo(s*.38, s*.42); c.fill();
-      c.fillStyle = "rgba(255,255,255,.85)"; c.font = `900 ${s*.2}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("祭", s*.38, s*.75); break;
+      c.fillStyle = "rgba(255,255,255,.85)"; c.font = `900 ${s*.2}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(__("祭"), s*.38, s*.75); break;
     case "kimono": c.strokeStyle = "#fffaf0"; c.lineWidth = s*.07; c.beginPath(); c.moveTo(-s*.25, s*.42); c.lineTo(s*.12, s*.95); c.moveTo(s*.25, s*.42); c.lineTo(-s*.02, s*.8); c.stroke(); c.fillStyle = "#e0b54a"; c.fillRect(-s*.7, s*.88, s*1.4, s*.14); break;
     case "lab": c.fillStyle = "#fbfbf6"; c.fillRect(-s*.7, s*.42, s*1.4, s*.9); c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = s*.03; c.beginPath(); c.moveTo(0, s*.45); c.lineTo(0, s*1.2); c.moveTo(-s*.2, s*.42); c.lineTo(0, s*.7); c.lineTo(s*.2, s*.42); c.stroke(); c.fillStyle = "#7fb3c9"; c.fillRect(s*.22, s*.62, s*.16, s*.04); break;
     case "tux": c.fillStyle = "#1e1a16"; c.fillRect(-s*.7, s*.42, s*1.4, s*.9); c.fillStyle = "#fffaf0"; c.beginPath(); c.moveTo(-s*.18, s*.42); c.lineTo(s*.18, s*.42); c.lineTo(0, s*.95); c.closePath(); c.fill();
@@ -572,9 +572,9 @@ function drawAvatar(c, p, x, y, s, t){
   accDraw(c, p.acc, s, t);
   c.restore();
 }
-const pShop = () => (save.profile.shop || "名前のないお店"), pName = () => (save.profile.name || "店主");
+const pShop = () => (save.profile.shop || __("名前のないお店")), pName = () => (save.profile.name || (IS_EN ? "Boss" : "店主"));
 function renderChip(){
-  $("pChipShop").textContent = pShop(); $("pChipOwn").textContent = `店主 ${pName()}　${titleShown()}`;
+  $("pChipShop").textContent = pShop(); $("pChipOwn").textContent = __t`店主 ${pName()}　${titleShown()}`;
   const c = $("pChipCv"), x = c.getContext("2d"); x.clearRect(0, 0, 88, 88); x.save(); x.beginPath(); x.arc(44, 44, 44, 0, 7); x.clip(); drawAvatar(x, save.profile, 44, 52, 36, 600); x.restore();
 }
 function sanitize(t, max){ // 改行や見えない文字、URLっぽいものを除く（いずれオンラインにするときのため）
@@ -586,17 +586,17 @@ function sanitize(t, max){ // 改行や見えない文字、URLっぽいもの�
 const favTrophies = (ids = save.profile.tr) => (ids || []).map(id => TROPHIES.find(t => t.id === id)).filter(t => t && save.trophies[t.id]).slice(0, 3);
 function openProfile(){
   audio(); const p = save.profile, r = rankOf(save.total);
-  $("pfShop").textContent = pShop(); $("pfOwn").textContent = `店主　${pName()}`; $("pfTtl").textContent = `ランク${r}　${titleShown()}`;
-  $("pfMsg").textContent = p.msg ? `「${p.msg}」` : ""; $("pfId").textContent = `店主ID ${p.id}`;
+  $("pfShop").textContent = pShop(); $("pfOwn").textContent = __t`店主　${pName()}`; $("pfTtl").textContent = __t`ランク${r}　${titleShown()}`;
+  $("pfMsg").textContent = p.msg ? __t`「${p.msg}」` : ""; $("pfId").textContent = __t`店主ID ${p.id}`;
   $("pfTr").innerHTML = favTrophies().map(t => `<span>${t.ic} ${esc(t.name)}</span>`).join("");
   $("pfShop").style.color = COLORS[p.fav]; document.querySelector(".pcard").style.boxShadow = `inset 0 0 0 3px ${COLORS[p.fav]}`;
   const c = $("pfCv"), x = c.getContext("2d"); x.clearRect(0, 0, 220, 220); x.save(); x.beginPath(); x.arc(110, 110, 110, 0, 7); x.clip(); drawAvatar(x, p, 110, 112, 100, 600); x.restore();
   const stars = Object.values(save.stars).reduce((a,b) => a+b, 0), tro = Object.keys(save.trophies).length, d = new Date(p.since);
-  $("pfStats").innerHTML = [["開店日", `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`], ["営業した日数", `${save.playDays || 1}日`], ["累計売上", yen(save.total)], ["満足したお客さん", `${save.stats.served.toLocaleString()}人`],
-    ["★", `${stars} / ${STAGES.length*3}`], ["トロフィー", `${tro} / ${TROPHIES.length}`], ["エンドレス", save.endless.best ? `${yen(save.endless.best)}（Lv${save.endless.lv}）` : "まだなし"], ["最高連続", `${save.stats.maxCombo}連続`]]
+  $("pfStats").innerHTML = [[__("開店日"), `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`], [__("営業した日数"), __t`${save.playDays || 1}日`], [__("累計売上"), yen(save.total)], [__("満足したお客さん"), __t`${save.stats.served.toLocaleString()}人`],
+    ["★", `${stars} / ${STAGES.length*3}`], [__("トロフィー"), `${tro} / ${TROPHIES.length}`], [__("エンドレス"), save.endless.best ? __t`${yen(save.endless.best)}（Lv${save.endless.lv}）` : __("まだなし")], [__("最高連続"), __t`${save.stats.maxCombo}連続`]]
     .map(([a,b]) => `<div><small>${a}</small><b>${b}</b></div>`).join("");
   renderSig();
-  $("pfCopied").textContent = ""; $("pfView").classList.remove("hidden"); $("pfForm").classList.add("hidden"); $("pfH").textContent = "プロフィール";
+  $("pfCopied").textContent = ""; $("pfView").classList.remove("hidden"); $("pfForm").classList.add("hidden"); $("pfH").textContent = __("プロフィール");
   $("profile").classList.remove("hidden");
 }
 let draft = null;
@@ -604,13 +604,13 @@ function openForm(first){
   draft = Object.assign({fit: "plain"}, save.profile, {ttl: save.titleSel || null, tr: (save.profile.tr || []).slice()});
   $("pfShopIn").value = draft.shop; $("pfNameIn").value = draft.name; $("pfMsgIn").value = draft.msg; $("pfErr").textContent = "";
   document.querySelectorAll(".pf-d").forEach(d => d.open = !!first && d.querySelector("#pfAva") !== null);
-  $("pfH").textContent = first ? "お店をひらこう" : "プロフィールを編集"; $("pfView").classList.add("hidden"); $("pfForm").classList.remove("hidden"); $("profile").classList.remove("hidden");
+  $("pfH").textContent = first ? __("お店をひらこう") : __("プロフィールを編集"); $("pfView").classList.add("hidden"); $("pfForm").classList.remove("hidden"); $("profile").classList.remove("hidden");
   renderPick();
 }
 function renderPick(){
-  const hint = c => { $("pfErr").style.color = "#8a5a2a"; $("pfErr").textContent = `🔒 ${cosName(c)}：${cosHow(c)}`; play("bad", {gain:.25}); };
+  const hint = c => { $("pfErr").style.color = "#8a5a2a"; $("pfErr").textContent = __t`🔒 ${cosName(c)}：${cosHow(c)}`; play("bad", {gain:.25}); };
   const ava = $("pfAva"); ava.innerHTML = "";
-  COS.filter(c => c.t === "ava").sort((a, b) => cosOwned(b) - cosOwned(a)).forEach(c => { const g = c.id, own = cosOwned(c), b = document.createElement("button"); b.className = draft.g === g ? "on" : ""; b.setAttribute("aria-label", cosName(c) + (own ? "" : "（未入手）"));
+  COS.filter(c => c.t === "ava").sort((a, b) => cosOwned(b) - cosOwned(a)).forEach(c => { const g = c.id, own = cosOwned(c), b = document.createElement("button"); b.className = draft.g === g ? "on" : ""; b.setAttribute("aria-label", cosName(c) + (own ? "" : __("（未入手）")));
     const cv = document.createElement("canvas"); cv.width = 104; cv.height = 104; const x = cv.getContext("2d"); x.save(); x.beginPath(); x.arc(52, 52, 52, 0, 7); x.clip(); if (!own) x.globalAlpha = .3; drawAvatar(x, Object.assign({}, draft, {g}), 52, 54, 50, 600); x.restore();
     if (!own){ x.font = "28px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🔒", 52, 52); }
     b.appendChild(cv); b.onclick = () => { if (!own) return hint(c); draft.g = g; play("pick", {gain:.4}); renderPick(); }; ava.appendChild(b); });
@@ -618,14 +618,14 @@ function renderPick(){
   COLORS.forEach((col, k) => { const b = document.createElement("button"); b.className = draft.wear === k ? "on" : ""; b.setAttribute("aria-label", CNAME[k]); b.innerHTML = `<span class="sw" style="background:${col}"></span>`; b.onclick = () => { draft.wear = k; play("pick", {gain:.4}); renderPick(); }; wr.appendChild(b); });
   // 称号：プルダウンで1つ
   { const r = rankOf(save.total), own = TITLES.filter(([n]) => n <= r).map(t => t[1]).concat(save.titles || []).filter((t, i, a) => a.indexOf(t) === i), sel = $("pfTtlSel");
-    sel.innerHTML = [`<option value="">ランクの称号（${esc(titleOfRank(r))}）</option>`].concat(own.map(t => `<option value="${esc(t)}">${esc(t)}</option>`)).join("");
+    sel.innerHTML = [__t`<option value="">ランクの称号（${esc(titleOfRank(r))}）</option>`].concat(own.map(t => `<option value="${esc(t)}">${esc(t)}</option>`)).join("");
     sel.value = draft.ttl && own.includes(draft.ttl) ? draft.ttl : ""; sel.onchange = () => { draft.ttl = sel.value || null; play("pick", {gain:.4}); }; }
   // 飾るトロフィー：プルダウンを3つ（同じものは選べない）
   { const box = $("pfTrSel"), got = TROPHIES.filter(t => save.trophies[t.id]); box.innerHTML = "";
-    if (!got.length) box.innerHTML = `<span class="set-p">トロフィーをとると、ここで選べます</span>`;
-    else for (let k = 0; k < 3; k++){ const sel = document.createElement("select"); sel.className = "pf-in pf-sel"; sel.setAttribute("aria-label", `飾るトロフィー ${k+1}つめ`);
+    if (!got.length) box.innerHTML = __t`<span class="set-p">トロフィーをとると、ここで選べます</span>`;
+    else for (let k = 0; k < 3; k++){ const sel = document.createElement("select"); sel.className = "pf-in pf-sel"; sel.setAttribute("aria-label", __t`飾るトロフィー ${k+1}つめ`);
       const cur = draft.tr[k] || "", others = draft.tr.filter((x, q) => q !== k);
-      sel.innerHTML = [`<option value="">${k+1}つめ：なし</option>`].concat(got.filter(t => !others.includes(t.id)).map(t => `<option value="${t.id}">${t.ic} ${esc(t.name)}</option>`)).join("");
+      sel.innerHTML = [__t`<option value="">${k+1}つめ：なし</option>`].concat(got.filter(t => !others.includes(t.id)).map(t => `<option value="${t.id}">${t.ic} ${esc(t.name)}</option>`)).join("");
       sel.value = cur; sel.onchange = () => { const a = draft.tr.slice(0, 3); a[k] = sel.value; draft.tr = a.filter(Boolean); play("pick", {gain:.4}); renderPick(); }; box.appendChild(sel); } }
   // 折りたたみの見出しに、いま選んでいるものを出す
   { const sw = k => `<i style="background:${COLORS[k]}"></i>${CNAME[k]}`, nm = (t, id) => { const c = COS.find(x => x.t === t && x.id === id); return c ? esc(cosName(c)) : ""; };
@@ -643,53 +643,53 @@ document.querySelectorAll(".pf-d").forEach(d => d.addEventListener("toggle", () 
 $("pfCancel").onclick = () => { if (!save.profile.set){ $("profile").classList.add("hidden"); return; } openProfile(); };
 $("pfSave").onclick = () => {
   const shop = sanitize($("pfShopIn").value, 12), name = sanitize($("pfNameIn").value, 10), msg = sanitize($("pfMsgIn").value, 24);
-  if (shop === null || name === null || msg === null){ $("pfErr").textContent = "URLやメールアドレスは入れられません"; return; }
-  if (!shop){ $("pfErr").textContent = "お店の名前を入れてください"; return; }
-  if (!name){ $("pfErr").textContent = "店主の名前を入れてください"; return; }
+  if (shop === null || name === null || msg === null){ $("pfErr").textContent = __("URLやメールアドレスは入れられません"); return; }
+  if (!shop){ $("pfErr").textContent = __("お店の名前を入れてください"); return; }
+  if (!name){ $("pfErr").textContent = __("店主の名前を入れてください"); return; }
   save.titleSel = draft.ttl || null; const d2 = Object.assign({}, draft); delete d2.ttl;
   Object.assign(save.profile, d2, {shop, name, msg, set: true}); persist(); play("pay", {gain:.5}); renderChip(); openProfile();
 };
 $("pfClose").onclick = () => $("profile").classList.add("hidden");
 $("pfCopy").onclick = () => { const p = save.profile, r = rankOf(save.total);
-  const t = `🥤 ${pShop()}\n店主：${pName()}（ランク${r}「${titleShown()}」）\n${p.msg ? "「" + p.msg + "」\n" : ""}累計売上 ${yen(save.total)}・★${Object.values(save.stars).reduce((a,b)=>a+b,0)}\nエンドレス最高 ${yen(save.endless.best||0)}（Lv${save.endless.lv||0}）\n#ご注文は満タンで`;
-  copyText(t).then(ok => $("pfCopied").textContent = ok ? "コピーしました！" : "コピーできませんでした"); };
+  const t = __t`🥤 ${pShop()}\n店主：${pName()}（ランク${r}「${titleShown()}」）\n${p.msg ? __("「") + p.msg + __("」\n") : ""}累計売上 ${yen(save.total)}・★${Object.values(save.stars).reduce((a,b)=>a+b,0)}\nエンドレス最高 ${yen(save.endless.best||0)}（Lv${save.endless.lv||0}）\n#ご注文は満タンで`;
+  copyText(t).then(ok => $("pfCopied").textContent = ok ? __("コピーしました！") : __("コピーできませんでした")); };
 
 /* ---------- お客さんの説明（プレイ中にタップ）と説明一覧 ---------- */
 const GTYPE = {
-  plain:   ["ふつうのお客さん", "#8a7660", "注文の瓶を全部渡すと代金。早いとチップ"],
-  regular: ["常連さん", "#3f8f4a", "待てる時間が長め（1.4倍）。チップが2倍"],
-  critic:  ["評論家", "#8e5cc4", "待てる時間が少し短め。満足させると代金2.5倍"],
-  rush:    ["急ぎ", "#d9473a", "待てる時間が短い（0.6倍）。代金1.4倍"],
-  vip:     ["団体さん", "#e0a020", "2色を2本ずつ、満タン瓶4本の大口注文。代金2倍"],
-  cock:    ["レインボー", "#d6418f", "レインボーグラスに、下から順に注文どおりの色を1杯ずつ重ねる"],
-  sig:     ["看板メニュー", "#b5562a", "あなたのお店の看板メニューを注文。代金1.5倍"],
-  fav:     ["大好物", "#ef6b8a", "好きな色が注文に入っている。代金1.2倍"],
-  evc:     ["イベントのお客さん", "#c0392b", "イベントのあいだだけ来る特別なお客さん。代金2倍"],
-  pair:    ["ペア", "#ef6b8a", "同じ色を2本の注文。代金1.6倍"]
+  plain:   [__("ふつうのお客さん"), "#8a7660", __("注文の瓶を全部渡すと代金。早いとチップ")],
+  regular: [__("常連さん"), "#3f8f4a", __("待てる時間が長め（1.4倍）。チップが2倍")],
+  critic:  [__("評論家"), "#8e5cc4", __("待てる時間が少し短め。満足させると代金2.5倍")],
+  rush:    [__("急ぎ"), "#d9473a", __("待てる時間が短い（0.6倍）。代金1.4倍")],
+  vip:     [__("団体さん"), "#e0a020", __("2色を2本ずつ、満タン瓶4本の大口注文。代金2倍")],
+  cock:    [__("レインボー"), "#d6418f", __("レインボーグラスに、下から順に注文どおりの色を1杯ずつ重ねる")],
+  sig:     [__("看板メニュー"), "#b5562a", __("あなたのお店の看板メニューを注文。代金1.5倍")],
+  fav:     [__("大好物"), "#ef6b8a", __("好きな色が注文に入っている。代金1.2倍")],
+  evc:     [__("イベントのお客さん"), "#c0392b", __("イベントのあいだだけ来る特別なお客さん。代金2倍")],
+  pair:    [__("ペア"), "#ef6b8a", __("同じ色を2本の注文。代金1.6倍")]
 };
 const GIMMICK = [
-  ["？の色", "瓶の下のほうの色が隠れています。上を注ぎ出すと見えます"],
-  ["凍った瓶", "寒波で瓶が1本凍ります（3秒前に予告）。12秒で溶け、満タン瓶を渡すたびに4秒早まります。仕込みでは15秒ごとに1つ減ります"],
-  ["仕入れ制限", "仕入れ台を使える回数に限りがあります"],
-  ["レインボーグラス", "レインボーの注文が来たら、下から順に「次：〇〇」の色を1杯ずつ注ぎます"],
-  ["ドリンクジャグ", "8杯入るジャグ。1色で満タンにすると同じ色の注文を2人分出せて、代金1.3倍"],
-  ["カギつき瓶", "カギと同じ色の瓶を満タンにするか、30秒で開きます"],
-  ["停電", "7秒間、色が見えなくなります。灯台の光が当たった瓶だけ見えます"],
-  ["ハッピーアワー", "20秒だけ代金が1.5倍になります"]
+  [__("？の色"), __("瓶の下のほうの色が隠れています。上を注ぎ出すと見えます")],
+  [__("凍った瓶"), __("寒波で瓶が1本凍ります（3秒前に予告）。12秒で溶け、満タン瓶を渡すたびに4秒早まります。仕込みでは15秒ごとに1つ減ります")],
+  [__("仕入れ制限"), __("仕入れ台を使える回数に限りがあります")],
+  [__("レインボーグラス"), __("レインボーの注文が来たら、下から順に「次：〇〇」の色を1杯ずつ注ぎます")],
+  [__("ドリンクジャグ"), __("8杯入るジャグ。1色で満タンにすると同じ色の注文を2人分出せて、代金1.3倍")],
+  [__("カギつき瓶"), __("カギと同じ色の瓶を満タンにするか、30秒で開きます")],
+  [__("停電"), __("7秒間、色が見えなくなります。灯台の光が当たった瓶だけ見えます")],
+  [__("ハッピーアワー"), __("20秒だけ代金が1.5倍になります")]
 ];
 function guestTypes(s){ const t = []; if (s.cock) t.push("cock"); if (s.rush) t.push("rush"); if (s.vip) t.push("vip"); if (s.critic) t.push("critic"); if (s.regular) t.push("regular"); if (s.resv) t.push("resv"); if (s.evc) t.push("evc"); if (s.pair) t.push("pair"); if (s.sig) t.push("sig"); else if (s.favHit) t.push("fav"); if (!t.length) t.push("plain"); return t; }
 let gInfoT = 0;
 function showGuestInfo(k){
   const s = seats[k], p = lay.seatPos[k], r = cv.getBoundingClientRect(), el = $("gInfo");
   const left = s.state === "wait" ? Math.max(0, Math.ceil((s.pat - (T - s.t0))/1000)) : Math.ceil(s.pat/1000);
-  const order = s.cock ? "下から " + s.cock.map(c => CNAME[c]).join("→") : s.order.map((c, j) => drinkName(c) + (s.got[j] ? "✓" : "")).join("・");
-  el.innerHTML = `<b>${s.evc && evNow() ? evNow().chara.name : GNAME[s.g] + "のお客さん"}</b>　あと${left}秒<br>` + guestTypes(s).map(t => `<span class="tg" style="background:${GTYPE[t][1]}">${GTYPE[t][0]}</span>${GTYPE[t][2]}`).join("<br>") + `<br><small>注文：${order}　好きな色：${CNAME[FAVC[s.g]]}</small>`;
+  const order = s.cock ? __("下から ") + s.cock.map(c => CNAME[c]).join("→") : s.order.map((c, j) => drinkName(c) + (s.got[j] ? "✓" : "")).join(__("・"));
+  el.innerHTML = __t`<b>${s.evc && evNow() ? evNow().chara.name : GNAME[s.g] + __("のお客さん")}</b>　あと${left}秒<br>` + guestTypes(s).map(t => `<span class="tg" style="background:${GTYPE[t][1]}">${GTYPE[t][0]}</span>${GTYPE[t][2]}`).join("<br>") + __t`<br><small>注文：${order}　好きな色：${CNAME[FAVC[s.g]]}</small>`;
   el.classList.remove("hidden"); const w = el.offsetWidth; el.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + p.x - w/2)) + "px"; el.style.top = (r.top + p.y + 8) + "px";
   clearTimeout(gInfoT); gInfoT = setTimeout(() => el.classList.add("hidden"), 3200); play("pick", {gain:.3, rate:1.2});
 }
 function openGuide(){
-  $("guideList").innerHTML = `<div><b>お客さんの種類</b></div>` + Object.values(GTYPE).map(([n, col, d]) => `<div><span class="tg" style="background:${col};display:inline-block;border-radius:8px;padding:0 6px;color:#fff;font-weight:900;font-size:11.5px">${n}</span> ${d}</div>`).join("") +
-    `<div><b>しかけ</b></div>` + GIMMICK.map(([n, d]) => `<div><b>${n}</b>：${d}</div>`).join("");
+  $("guideList").innerHTML = __t`<div><b>お客さんの種類</b></div>` + Object.values(GTYPE).map(([n, col, d]) => `<div><span class="tg" style="background:${col};display:inline-block;border-radius:8px;padding:0 6px;color:#fff;font-weight:900;font-size:11.5px">${n}</span> ${d}</div>`).join("") +
+    __t`<div><b>しかけ</b></div>` + GIMMICK.map(([n, d]) => __t`<div><b>${n}</b>：${d}</div>`).join("");
   $("guideOv").classList.remove("hidden");
 }
 $("pauseGuide").onclick = openGuide;
@@ -702,7 +702,7 @@ function showEnding(){
   save.endingSeen = true; persist();
   ["map","play","result","intro"].forEach(id => $(id).classList.add("hidden")); $("ending").classList.remove("hidden");
   const stars = Object.values(save.stars).reduce((a,b) => a+b, 0), r = rankOf(save.total);
-  $("endRoll").innerHTML = `<h3>ご注文は満タンで</h3><p>全${STAGES.length}ステージ 制覇おめでとう！</p><p>夜のソーダスタンドから始まったお店は、${WORLDS[WORLDS.length-1].name}まで。</p>
+  $("endRoll").innerHTML = __t`<h3>ご注文は満タンで</h3><p>全${STAGES.length}ステージ 制覇おめでとう！</p><p>夜のソーダスタンドから始まったお店は、${WORLDS[WORLDS.length-1].name}まで。</p>
     <small>あなたのお店の記録</small><p>累計売上 ${yen(save.total)}</p><p>満足したお客さん ${save.stats.served.toLocaleString()}人</p><p>渡した満タン瓶 ${save.stats.bottles.toLocaleString()}本</p><p>★ ${stars} / ${STAGES.length*3}</p><p>ランク${r}「${titleShown()}」</p>
     <small>店主</small><p>${pName()}（${pShop()}）</p><small>企画・テストプレイ</small><p>あなた</p><small>制作</small><p>Claude</p><small>音楽</small><p>魔王魂</p><small>効果音</small><p>効果音ラボ</p>
     <small>ご来店のお客さん</small><p>ねこ・くま・うさぎ・いぬ　ほか常連のみなさん</p>
@@ -723,22 +723,22 @@ function showEnding(){
     x.restore();
     const sh = bottleShape(save.bottle, 16); for (let k=0;k<7;k++) drawVessel(x, sh, 8 + k*84, 230 - sh.H/2, 0, [{c:k, v:4}], {cork:1});
     conf.forEach(p => { const yy = (p.y + p.v*t/1000) % 330 - 20, xx = p.x + Math.sin(t/400 + p.w)*10; x.fillStyle = p.c; x.fillRect(xx, yy, p.r*2, p.r); });
-    x.fillStyle = "#f6c945"; x.font = `400 34px ${getComputedStyle(document.body).getPropertyValue("--hand") || "sans-serif"}`; x.textAlign = "center"; x.fillText("全ステージ制覇！", 260, 52);
+    x.fillStyle = "#f6c945"; x.font = `400 34px ${getComputedStyle(document.body).getPropertyValue("--hand") || "sans-serif"}`; x.textAlign = "center"; x.fillText(__("全ステージ制覇！"), 260, 52);
     if (!$("ending").classList.contains("hidden")) endRaf = requestAnimationFrame(loop);
   };
   endRaf = requestAnimationFrame(loop);
 }
 $("endClose").onclick = () => { $("ending").classList.add("hidden"); cancelAnimationFrame(endRaf); showMap(); };
 $("tutAgain").onclick = () => { save.tutDone = false; persist(); $("settings").classList.add("hidden"); showIntro(0); };
-$("endAgain").onclick = () => { if (!save.endingSeen && !(save.stars[STAGES[STAGES.length-1].id] >= 1)){ xmsg("最後のステージをクリアすると見られます", true); return; } $("settings").classList.add("hidden"); showEnding(); };
+$("endAgain").onclick = () => { if (!save.endingSeen && !(save.stars[STAGES[STAGES.length-1].id] >= 1)){ xmsg(__("最後のステージをクリアすると見られます"), true); return; } $("settings").classList.add("hidden"); showEnding(); };
 
 /* ---------- ショップ ---------- */
 let shopTab = "upg";
 function openShop(){ $("shop").classList.remove("hidden"); renderShop(); }
 let cfAction = null;
 function confirmBuy(name, cost, action){
-  $("cfH").textContent = "買いますか？"; $("cfYes").textContent = "買う";
-  $("cfP").innerHTML = `<b>${name}</b> を <b>${yen(cost)}</b> で買います。<br>財布 ${yen(save.wallet)} → ${yen(save.wallet - cost)}`;
+  $("cfH").textContent = __("買いますか？"); $("cfYes").textContent = __("買う");
+  $("cfP").innerHTML = __t`<b>${name}</b> を <b>${yen(cost)}</b> で買います。<br>財布 ${yen(save.wallet)} → ${yen(save.wallet - cost)}`;
   cfAction = action; $("confirm").classList.remove("hidden"); play("pick", {gain:.4});
 }
 $("cfNo").onclick = () => { cfAction = null; $("confirm").classList.add("hidden"); };
@@ -750,14 +750,14 @@ function renderShop(){
   const box = $("shopItems"); box.innerHTML = "";
   const done = () => { persist(); play("pay", {gain:.6}); checkTrophies(false); renderShop(); refreshWallet(); };
   if (shopTab === "cos"){
-    const intro = document.createElement("p"); intro.className = "set-p"; intro.textContent = "プロフィールのアバターを着せかえるアイテムです。買ったものは「プロフィール → 編集する」で選べます。ショップにないものは、エンドレス・日替わり・ランクのほうびでもらえます。"; box.appendChild(intro);
-    [["ava","アバター（動物）"],["fit","服の柄"],["acc","小物"]].forEach(([t, label]) => {
+    const intro = document.createElement("p"); intro.className = "set-p"; intro.textContent = __("プロフィールのアバターを着せかえるアイテムです。買ったものは「プロフィール → 編集する」で選べます。ショップにないものは、エンドレス・日替わり・ランクのほうびでもらえます。"); box.appendChild(intro);
+    [["ava",__("アバター（動物）")],["fit",__("服の柄")],["acc",__("小物")]].forEach(([t, label]) => {
       const h = document.createElement("div"); h.className = "slot-h"; h.textContent = label; box.appendChild(h);
       COS.filter(c => c.t === t && c.src !== "free").forEach(c => {
         const own = cosOwned(c), lock = c.rank && rank < c.rank, buyable = c.src === "shop";
         const el = document.createElement("div"); el.className = "item";
-        el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${cosName(c)}</b>${own ? "持っています" : cosHow(c)}</div>
-          <button class="buy ${own ? "on" : ""}" ${own || !buyable || lock || save.wallet < (c.cost||0) ? "disabled" : ""}>${own ? "持っています" : !buyable ? "ほうび" : lock ? "🔒" : yen(c.cost)}</button>`;
+        el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${cosName(c)}</b>${own ? __("持っています") : cosHow(c)}</div>
+          <button class="buy ${own ? "on" : ""}" ${own || !buyable || lock || save.wallet < (c.cost||0) ? "disabled" : ""}>${own ? __("持っています") : !buyable ? __("ほうび") : lock ? "🔒" : yen(c.cost)}</button>`;
         const x = el.querySelector("canvas").getContext("2d"); x.fillStyle = "#3a2a1c"; rr(x, 0, 0, 88, 120, 14); x.fill();
         const base = Object.assign({}, save.profile, {acc: "none", fit: "plain"}); if (t === "ava") base.g = c.id; if (t === "acc") base.acc = c.id; if (t === "fit") base.fit = c.id;
         x.save(); if (!own) x.globalAlpha = .55; drawAvatar(x, base, 44, 58, 46, 600); x.restore();
@@ -769,14 +769,14 @@ function renderShop(){
     return;
   }
   if (shopTab === "decor"){
-    const intro = document.createElement("p"); intro.className = "set-p"; intro.textContent = "インテリアはショップでは売っていません。エンドレスや日替わり、ランクの到達ほうびでもらえます。もらったものは、天井・壁・カウンターに1つずつ好きに飾れます。"; box.appendChild(intro);
+    const intro = document.createElement("p"); intro.className = "set-p"; intro.textContent = __("インテリアはショップでは売っていません。エンドレスや日替わり、ランクの到達ほうびでもらえます。もらったものは、天井・壁・カウンターに1つずつ好きに飾れます。"); box.appendChild(intro);
     SLOTS.forEach(([slot, label]) => {
-      const h = document.createElement("div"); h.className = "slot-h"; h.textContent = `${label}に飾る`; box.appendChild(h);
+      const h = document.createElement("div"); h.className = "slot-h"; h.textContent = __t`${label}に飾る`; box.appendChild(h);
       DECOR.filter(d => d.slot === slot).forEach(d => {
         const owned = save.decor.owned.includes(d.id), on = save.decor[slot] === d.id, rw = REWARDS.find(r => r.give.decor === d.id);
         const el = document.createElement("div"); el.className = "item";
-        el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${owned ? d.name : "？？？"}</b>${owned ? (on ? "飾っています" : "持っています") : `${rw ? KNAME[rw.k](rw.v) + "でもらえる" : d.how || ""}`}</div>
-          <button class="buy ${on ? "on" : ""}" ${owned ? "" : "disabled"}>${!owned ? "🔒" : on ? "外す" : "飾る"}</button>`;
+        el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${owned ? d.name : __("？？？")}</b>${owned ? (on ? __("飾っています") : __("持っています")) : `${rw ? KNAME[rw.k](rw.v) + __("でもらえる") : d.how || ""}`}</div>
+          <button class="buy ${on ? "on" : ""}" ${owned ? "" : "disabled"}>${!owned ? "🔒" : on ? __("外す") : __("飾る")}</button>`;
         const rm = ROOMS.find(r => r.id === save.room) || ROOMS[0], cvx = el.querySelector("canvas"), x = cvx.getContext("2d"), g = x.createLinearGradient(0,0,0,120); g.addColorStop(0, rm.wall[1]); g.addColorStop(1, rm.wall[2]);
         x.fillStyle = g; rr(x, 0, 0, 88, 120, 14); x.fill();
         if (!owned) x.globalAlpha = .25;
@@ -795,9 +795,9 @@ function renderShop(){
       const lv = upg(u.id), maxed = lv >= u.max, cost = maxed ? 0 : u.cost[lv];
       const el = document.createElement("div"); el.className = "item";
       el.innerHTML = `<div class="t"><b>${u.name}</b>${u.desc}<div class="lv">${[...Array(u.max)].map((_,k) => `<i class="${k < lv ? "on" : ""}"></i>`).join("")}</div></div>
-        <button class="buy" ${maxed || save.wallet < cost ? "disabled" : ""}>${maxed ? "最大" : yen(cost)}</button>`;
+        <button class="buy" ${maxed || save.wallet < cost ? "disabled" : ""}>${maxed ? __("最大") : yen(cost)}</button>`;
       el.querySelector(".buy").onclick = () => { if (maxed || save.wallet < cost) return;
-        confirmBuy(`${u.name}（レベル${lv+1}）`, cost, () => { if (save.wallet < cost || upg(u.id) !== lv) return; save.wallet -= cost; save.upg[u.id] = lv + 1; done(); }); };
+        confirmBuy(__t`${u.name}（レベル${lv+1}）`, cost, () => { if (save.wallet < cost || upg(u.id) !== lv) return; save.wallet -= cost; save.upg[u.id] = lv + 1; done(); }); };
       box.appendChild(el);
     });
   } else if (shopTab === "special"){
@@ -805,8 +805,8 @@ function renderShop(){
       const own = has(it.id), lock = rank < it.rank;
       const el = document.createElement("div"); el.className = "item";
       el.innerHTML = `<div class="ic" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:${own ? "radial-gradient(circle at 35% 35%,#ffe08a,#e0a020 70%)" : "#d5c19c"};flex:none">${lock ? "🔒" : it.ic}</div>
-        <div class="t"><b>${it.name}</b>${lock ? `ランク${it.rank}で解放` : it.desc}</div>
-        <button class="buy ${own ? "on" : ""}" ${own || lock || save.wallet < it.cost ? "disabled" : ""}>${own ? "持っています" : yen(it.cost)}</button>`;
+        <div class="t"><b>${it.name}</b>${lock ? __t`ランク${it.rank}で解放` : it.desc}</div>
+        <button class="buy ${own ? "on" : ""}" ${own || lock || save.wallet < it.cost ? "disabled" : ""}>${own ? __("持っています") : yen(it.cost)}</button>`;
       el.querySelector(".buy").onclick = () => { if (own || lock || save.wallet < it.cost) return;
         confirmBuy(it.name, it.cost, () => { if (save.wallet < it.cost || has(it.id)) return; save.wallet -= it.cost; save.special = (save.special || []).concat(it.id); done(); }); };
       box.appendChild(el);
@@ -816,8 +816,8 @@ function renderShop(){
     list.forEach(it => {
       const owned = save.owned.includes(it.id), on = cur === it.id, mlock = !owned && it.master, lock = mlock || (!owned && it.rank && rank < it.rank);
       const el = document.createElement("div"); el.className = "item";
-      el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${it.name}</b>${mlock ? `仕込みの👑名人を${it.master}問とるともらえる（いま${masterCount(save)}問）` : lock ? `ランク${it.rank}で解放` : owned ? (on ? "使用中" : "持っています") : "まだ持っていません"}</div>
-        <button class="buy ${on ? "on" : ""}" ${!owned && (lock || save.wallet < it.cost) ? "disabled" : ""}>${on ? "使用中" : owned ? "使う" : mlock ? "👑" : yen(it.cost)}</button>`;
+      el.innerHTML = `<canvas width="88" height="120"></canvas><div class="t"><b>${it.name}</b>${mlock ? __t`仕込みの👑名人を${it.master}問とるともらえる（いま${masterCount(save)}問）` : lock ? __t`ランク${it.rank}で解放` : owned ? (on ? __("使用中") : __("持っています")) : __("まだ持っていません")}</div>
+        <button class="buy ${on ? "on" : ""}" ${!owned && (lock || save.wallet < it.cost) ? "disabled" : ""}>${on ? __("使用中") : owned ? __("使う") : mlock ? "👑" : yen(it.cost)}</button>`;
       const c = el.querySelector("canvas"), x = c.getContext("2d");
       if (shopTab === "bottle"){ const sh = bottleShape(it.id, 34); drawVessel(x, sh, 44, 62, 0, [{c:5,v:2},{c:1,v:2}], {cork:1}); }
       else { const g = x.createLinearGradient(0,0,0,112); g.addColorStop(0, it.wall[0]); g.addColorStop(1, it.wall[2]); x.fillStyle = g; rr(x,0,0,88,112,14); x.fill();
@@ -847,23 +847,23 @@ $("tabCos").onclick = () => { shopTab = "cos"; renderShop(); };
 $("trophyBtn").onclick = () => {
   audio();
   const r = rankOf(save.total), name = titleShown();
-  $("trTitle").textContent = `ランク${r}　${name}`;
+  $("trTitle").textContent = __t`ランク${r}　${name}`;
   renderTitleSel();
   const nextTitle = TITLES.find(([n]) => n > r);
-  $("trNext").innerHTML = r >= RANK_MAX ? `累計売上 ${yen(save.total)}　最高ランクです` :
-    `累計売上 ${yen(save.total)}<br>ランク${r+1}まで あと ${yen(rankReq(r+1) - save.total)}（ごほうび ${yen(rankReward(r+1))}）` + (nextTitle ? `<br>ランク${nextTitle[0]}で称号「${nextTitle[1]}」` : "");
+  $("trNext").innerHTML = r >= RANK_MAX ? __t`累計売上 ${yen(save.total)}　最高ランクです` :
+    __t`累計売上 ${yen(save.total)}<br>ランク${r+1}まで あと ${yen(rankReq(r+1) - save.total)}（ごほうび ${yen(rankReward(r+1))}）` + (nextTitle ? __t`<br>ランク${nextTitle[0]}で称号「${nextTitle[1]}」` : "");
   $("trProg").style.width = r >= RANK_MAX ? "100%" : Math.min(100, (save.total - rankReq(r))/(rankReq(r+1) - rankReq(r))*100) + "%";
-  $("trList").innerHTML = TROPHIES.map(t => `<div class="trophy ${save.trophies[t.id] ? "got" : ""}"><div class="ic">${save.trophies[t.id] ? t.ic : "？"}</div><div class="t"><b>${t.name}</b>${t.desc}</div></div>`).join("");
+  $("trList").innerHTML = TROPHIES.map(t => `<div class="trophy ${save.trophies[t.id] ? "got" : ""}"><div class="ic">${save.trophies[t.id] ? t.ic : __("？")}</div><div class="t"><b>${t.name}</b>${t.desc}</div></div>`).join("");
   $("trophies").classList.remove("hidden");
 };
 function renderTitleSel(){
   const r = rankOf(save.total), own = TITLES.filter(([n]) => n <= r).map(t => t[1]).concat(save.titles || []), box = $("trSel"); box.innerHTML = "";
-  [[null, `ランクの称号（自動）`]].concat(own.map(t => [t, t])).forEach(([v, label]) => {
+  [[null, __t`ランクの称号（自動）`]].concat(own.map(t => [t, t])).forEach(([v, label]) => {
     const b = document.createElement("button"); b.textContent = label; b.className = (save.titleSel || null) === v ? "on" : "";
-    b.onclick = () => { save.titleSel = v; persist(); play("pick"); $("trTitle").textContent = `ランク${r}　${titleShown()}`; $("titleV").textContent = titleShown(); renderTitleSel(); renderChip(); };
+    b.onclick = () => { save.titleSel = v; persist(); play("pick"); $("trTitle").textContent = __t`ランク${r}　${titleShown()}`; $("titleV").textContent = titleShown(); renderTitleSel(); renderChip(); };
     box.appendChild(b); });
   const rest = REWARDS.filter(x => x.give.title && !save.claimed[x.id]);
   if (rest.length){ const p = document.createElement("div"); p.className = "set-p"; p.style.cssText = "width:100%;text-align:center;margin:4px 0 0";
-    p.textContent = "ほかの称号：" + rest.map(x => `${KNAME[x.k](x.v)}で「${x.give.title}」`).join("／"); box.appendChild(p); }
+    p.textContent = __("ほかの称号：") + rest.map(x => __t`${KNAME[x.k](x.v)}で「${x.give.title}」`).join(__("／")); box.appendChild(p); }
 }
 $("trClose").onclick = () => $("trophies").classList.add("hidden");

@@ -3,54 +3,54 @@
 // マップの「イベントのお店」では、そのイベントだけのしかけの5ステージが遊べる。印をためると限定の小物と称号、5ステージ全部★3で限定インテリア
 // gm：イベントのお店だけのしかけ / luck：ラッキーカラー（COLORS の番号） / chara：イベントのキャラクター / w：お店の背景に使うワールド
 const EVENTS = [
-  {id: "newyear", name: "お正月", ic: "🎍", mark: "福", from: [12, 30], to: [1, 31], items: ["sensu", "kagami"], title: "福を注ぐ店主", col: ["#e8483e", "#6a2a1a"], w: 3,
-   shop: "新春の福茶屋", gm: "fuku", gmName: "福袋", gmDesc: "仕入れると、ときどき<b>福袋</b>が当たって、いきなり満タン瓶になります。", luck: 0,
-   chara: {name: "福とら", line: "あけまして、満タンでございます！", fur: "#f0a53a", ear: "tiger", cheek: "#f3b8a0", wear: "#d33a32", acc: "kagami"},
-   decor: {id: "ev_newyear", slot: "counter", name: "門松", emoji: "🎍"}},
-  {id: "valentine", name: "バレンタイン", ic: "💝", mark: "ハート", from: [2, 1], to: [2, 29], items: ["choco", "lovebox"], title: "甘い夜の店主", col: ["#ef6b8a", "#4a1f2c"], w: 6,
-   shop: "ショコラのカフェ", gm: "pair", gmName: "ペアの注文", gmDesc: "<b>同じ色を2本</b>そろえるペアの注文が来ます。代金1.6倍。", luck: 0,
-   chara: {name: "ショコラうさぎ", line: "とびきり甘いのをお願い♡", fur: "#8a5a3a", ear: "rabbit", cheek: "#f4b3c2", wear: "#ef6b8a", acc: "ribbon"},
-   decor: {id: "ev_valentine", slot: "counter", name: "バラの花束", emoji: "💐"}},
-  {id: "hina", name: "ひなまつり", ic: "🎎", mark: "ひなあられ", from: [3, 1], to: [3, 19], items: ["nanohana", "bonbori"], title: "ひなの宵の店主", col: ["#f7a8c4", "#3a6a3a"], w: 2,
-   shop: "ひなだんカフェ", gm: "hina", gmName: "ひなドリンク", gmDesc: "<b>桃・黄・緑</b>の3色を重ねる、ひしもちドリンクの注文が来ます。", luck: 4,
-   chara: {name: "おひなさま", line: "今日はお祝いですのよ", fur: "#f6eedd", ear: "cat", cheek: "#f4b3c2", wear: "#c0392b", acc: "crown"},
-   decor: {id: "ev_hina", slot: "wall", name: "ひな人形", emoji: "🎎"}},
-  {id: "hanami", name: "お花見", ic: "🌸", mark: "花びら", from: [3, 20], to: [4, 30], items: ["sakura", "dango"], title: "花より満タン", col: ["#f7a8c4", "#7a3a52"], w: 7,
-   shop: "夜桜テラス", gm: "hide", gmName: "花びらの目かくし", gmDesc: "花びらが舞いこんで、瓶の下のほうの色が<b>？</b>で隠れています。", luck: 4,
-   chara: {name: "さくらねこ", line: "夜桜で一杯いかが？", fur: "#f7c4d4", ear: "cat", cheek: "#f39aa8", wear: "#7a3a52", acc: "sakura"},
-   decor: {id: "ev_hanami", slot: "ceil", name: "桜の枝", emoji: "🌸"}},
-  {id: "kodomo", name: "こどもの日", ic: "🎏", mark: "こいのぼり", from: [5, 1], to: [5, 31], items: ["koi", "kashiwa"], title: "こいのぼり店長", col: ["#3a6ee8", "#1a2a4a"], w: 3,
-   shop: "こいのぼり食堂", gm: "koi", gmName: "こいのぼりラッシュ", gmDesc: "<b>1本だけ</b>の短い注文のお客さんが、次々とたくさん来ます。", luck: 2,
-   chara: {name: "かぶとパンダ", line: "せいくらべしよう！", fur: "#f4f1ea", ear: "panda", cheek: "#f4b3c2", wear: "#3a6ee8", acc: "koi"},
-   decor: {id: "ev_kodomo", slot: "ceil", name: "こいのぼり", emoji: "🎏"}},
-  {id: "tsuyu", name: "梅雨", ic: "☔", mark: "あじさい", from: [6, 1], to: [6, 30], items: ["umbrella", "snail"], title: "雨の日の常連", col: ["#7a8ee8", "#1f2a4a"], w: 2,
-   shop: "あじさい喫茶", gm: "rain", gmName: "雨もり", gmDesc: "ときどき<b>雨もり</b>で、どれかの瓶の上に1杯、色が降ってきます。", luck: 2,
-   chara: {name: "あまがえるさん", line: "いい雨だねえ", fur: "#8fd17a", ear: "frog", cheek: "#f4b3c2", wear: "#f6c945", acc: "umbrella"},
-   decor: {id: "ev_tsuyu", slot: "wall", name: "虹の飾り", emoji: "🌈"}},
-  {id: "tanabata", name: "七夕", ic: "🎋", mark: "星", from: [7, 1], to: [7, 31], items: ["star2", "tanzaku"], title: "星に願う店主", col: ["#f6c945", "#14203f"], w: 7,
-   shop: "天の川テラス", gm: "star", gmName: "流れ星", gmDesc: "<b>流れ星</b>（ハッピーアワー）が何度も来ます。来ているあいだは代金1.5倍。", luck: 1,
-   chara: {name: "おりひめひつじ", line: "願いごと、書いた？", fur: "#f6eedd", ear: "sheep", cheek: "#f4b3c2", wear: "#9b5de5", acc: "star2"},
-   decor: {id: "ev_tanabata", slot: "ceil", name: "七夕かざり", emoji: "🎋"}},
-  {id: "natsu", name: "夏祭り", ic: "🎆", mark: "花火", from: [8, 1], to: [8, 31], items: ["furin", "kakigori"], title: "夏祭りの屋台主", col: ["#f4842d", "#1a1030"], w: 3,
-   shop: "花火の屋台", gm: "fire", gmName: "花火の連続ボーナス", gmDesc: "続けて満足させると<b>花火</b>が上がり、連続ボーナスが<b>2倍</b>になります。", luck: 6,
-   chara: {name: "はっぴのいぬ", line: "たーまやー！", fur: "#c7c2b8", ear: "dog", cheek: "#e7b0a0", wear: "#3a6ee8", acc: "hachi"},
-   decor: {id: "ev_natsu", slot: "ceil", name: "ちょうちん", emoji: "🏮"}},
-  {id: "tsukimi", name: "お月見", ic: "🌕", mark: "おだんご", from: [9, 1], to: [9, 30], items: ["moon", "susuki"], title: "月見の店主", col: ["#f6e08a", "#14203f"], w: 9,
-   shop: "月見の縁側", gm: "dango", gmName: "お月見ドリンク", gmDesc: "3色を重ねる<b>お月見ドリンク</b>の注文が来ます。", luck: 1,
-   chara: {name: "月のうさぎ", line: "おだんご、ひとつどうぞ", fur: "#f2efe8", ear: "rabbit", cheek: "#f4b3c2", wear: "#3a2a6a", acc: "halo"},
-   decor: {id: "ev_tsukimi", slot: "wall", name: "まんまるお月さま", emoji: "🌕"}},
-  {id: "halloween", name: "ハロウィン", ic: "🎃", mark: "かぼちゃ", from: [10, 1], to: [10, 31], items: ["pumpkin", "witch"], title: "かぼちゃの店主", col: ["#f08a24", "#3a2350"], w: 8,
-   shop: "おばけ屋敷のカフェ", gm: "ghost", gmName: "おばけのいたずら", gmDesc: "ときどき<b>おばけ</b>がいたずらして、2本の瓶の中身が入れ替わります（3秒前に予告）。", luck: 2,
-   chara: {name: "おばけのモモ", line: "ばあっ！ …なんてね", fur: "#f4f4fa", ear: "ghost", cheek: "#c9b8f0", ghost: true, acc: "witch"},
-   decor: {id: "ev_halloween", slot: "counter", name: "ジャック・オ・ランタン", emoji: "🎃"}},
-  {id: "harvest", name: "収穫祭", ic: "🍁", mark: "どんぐり", from: [11, 1], to: [11, 30], items: ["momiji", "kuri"], title: "実りの秋の店主", col: ["#d9643a", "#3a2214"], w: 4,
-   shop: "もみじの山小屋", gm: "harvest", gmName: "大盛り", gmDesc: "満タン瓶4本の<b>団体さん</b>がたくさん来ます。代金2倍。", luck: 0,
-   chara: {name: "くりきつね", line: "秋の実り、もってきたよ", fur: "#c8743a", ear: "fox", cheek: "#f3b8a0", wear: "#6a4a2a", acc: "kuri"},
-   decor: {id: "ev_harvest", slot: "counter", name: "ぶどうのかご", emoji: "🍇"}},
-  {id: "xmas", name: "クリスマス", ic: "🎄", mark: "ベル", from: [12, 1], to: [12, 25], items: ["antler", "santa"], title: "聖夜のドリンク係", col: ["#d33a32", "#1f5a3a"], w: 4,
-   shop: "雪の聖夜のカフェ", gm: "gift", gmName: "サンタのプレゼント", gmDesc: "包み紙で色が<b>？</b>で隠れていますが、ときどき<b>サンタ</b>が空き瓶に満タン瓶を届けてくれます。", luck: 0,
-   chara: {name: "サンタくま", line: "ホッホー！ 良い子にプレゼントだ", fur: "#8a6a55", ear: "bear", cheek: "#d79a86", wear: "#d33a32", acc: "santa", beard: true},
-   decor: {id: "ev_xmas", slot: "counter", name: "プレゼントの箱", emoji: "🎁"}}
+  {id: "newyear", name: __("お正月"), ic: "🎍", mark: __("福"), from: [12, 30], to: [1, 31], items: ["sensu", "kagami"], title: __("福を注ぐ店主"), col: ["#e8483e", "#6a2a1a"], w: 3,
+   shop: __("新春の福茶屋"), gm: "fuku", gmName: __("福袋"), gmDesc: __("仕入れると、ときどき<b>福袋</b>が当たって、いきなり満タン瓶になります。"), luck: 0,
+   chara: {name: __("福とら"), line: __("あけまして、満タンでございます！"), fur: "#f0a53a", ear: "tiger", cheek: "#f3b8a0", wear: "#d33a32", acc: "kagami"},
+   decor: {id: "ev_newyear", slot: "counter", name: __("門松"), emoji: "🎍"}},
+  {id: "valentine", name: __("バレンタイン"), ic: "💝", mark: __("ハート"), from: [2, 1], to: [2, 29], items: ["choco", "lovebox"], title: __("甘い夜の店主"), col: ["#ef6b8a", "#4a1f2c"], w: 6,
+   shop: __("ショコラのカフェ"), gm: "pair", gmName: __("ペアの注文"), gmDesc: __("<b>同じ色を2本</b>そろえるペアの注文が来ます。代金1.6倍。"), luck: 0,
+   chara: {name: __("ショコラうさぎ"), line: __("とびきり甘いのをお願い♡"), fur: "#8a5a3a", ear: "rabbit", cheek: "#f4b3c2", wear: "#ef6b8a", acc: "ribbon"},
+   decor: {id: "ev_valentine", slot: "counter", name: __("バラの花束"), emoji: "💐"}},
+  {id: "hina", name: __("ひなまつり"), ic: "🎎", mark: __("ひなあられ"), from: [3, 1], to: [3, 19], items: ["nanohana", "bonbori"], title: __("ひなの宵の店主"), col: ["#f7a8c4", "#3a6a3a"], w: 2,
+   shop: __("ひなだんカフェ"), gm: "hina", gmName: __("ひなドリンク"), gmDesc: __("<b>桃・黄・緑</b>の3色を重ねる、ひしもちドリンクの注文が来ます。"), luck: 4,
+   chara: {name: __("おひなさま"), line: __("今日はお祝いですのよ"), fur: "#f6eedd", ear: "cat", cheek: "#f4b3c2", wear: "#c0392b", acc: "crown"},
+   decor: {id: "ev_hina", slot: "wall", name: __("ひな人形"), emoji: "🎎"}},
+  {id: "hanami", name: __("お花見"), ic: "🌸", mark: __("花びら"), from: [3, 20], to: [4, 30], items: ["sakura", "dango"], title: __("花より満タン"), col: ["#f7a8c4", "#7a3a52"], w: 7,
+   shop: __("夜桜テラス"), gm: "hide", gmName: __("花びらの目かくし"), gmDesc: __("花びらが舞いこんで、瓶の下のほうの色が<b>？</b>で隠れています。"), luck: 4,
+   chara: {name: __("さくらねこ"), line: __("夜桜で一杯いかが？"), fur: "#f7c4d4", ear: "cat", cheek: "#f39aa8", wear: "#7a3a52", acc: "sakura"},
+   decor: {id: "ev_hanami", slot: "ceil", name: __("桜の枝"), emoji: "🌸"}},
+  {id: "kodomo", name: __("こどもの日"), ic: "🎏", mark: __("こいのぼり"), from: [5, 1], to: [5, 31], items: ["koi", "kashiwa"], title: __("こいのぼり店長"), col: ["#3a6ee8", "#1a2a4a"], w: 3,
+   shop: __("こいのぼり食堂"), gm: "koi", gmName: __("こいのぼりラッシュ"), gmDesc: __("<b>1本だけ</b>の短い注文のお客さんが、次々とたくさん来ます。"), luck: 2,
+   chara: {name: __("かぶとパンダ"), line: __("せいくらべしよう！"), fur: "#f4f1ea", ear: "panda", cheek: "#f4b3c2", wear: "#3a6ee8", acc: "koi"},
+   decor: {id: "ev_kodomo", slot: "ceil", name: __("こいのぼり"), emoji: "🎏"}},
+  {id: "tsuyu", name: __("梅雨"), ic: "☔", mark: __("あじさい"), from: [6, 1], to: [6, 30], items: ["umbrella", "snail"], title: __("雨の日の常連"), col: ["#7a8ee8", "#1f2a4a"], w: 2,
+   shop: __("あじさい喫茶"), gm: "rain", gmName: __("雨もり"), gmDesc: __("ときどき<b>雨もり</b>で、どれかの瓶の上に1杯、色が降ってきます。"), luck: 2,
+   chara: {name: __("あまがえるさん"), line: __("いい雨だねえ"), fur: "#8fd17a", ear: "frog", cheek: "#f4b3c2", wear: "#f6c945", acc: "umbrella"},
+   decor: {id: "ev_tsuyu", slot: "wall", name: __("虹の飾り"), emoji: "🌈"}},
+  {id: "tanabata", name: __("七夕"), ic: "🎋", mark: __("星"), from: [7, 1], to: [7, 31], items: ["star2", "tanzaku"], title: __("星に願う店主"), col: ["#f6c945", "#14203f"], w: 7,
+   shop: __("天の川テラス"), gm: "star", gmName: __("流れ星"), gmDesc: __("<b>流れ星</b>（ハッピーアワー）が何度も来ます。来ているあいだは代金1.5倍。"), luck: 1,
+   chara: {name: __("おりひめひつじ"), line: __("願いごと、書いた？"), fur: "#f6eedd", ear: "sheep", cheek: "#f4b3c2", wear: "#9b5de5", acc: "star2"},
+   decor: {id: "ev_tanabata", slot: "ceil", name: __("七夕かざり"), emoji: "🎋"}},
+  {id: "natsu", name: __("夏祭り"), ic: "🎆", mark: __("花火"), from: [8, 1], to: [8, 31], items: ["furin", "kakigori"], title: __("夏祭りの屋台主"), col: ["#f4842d", "#1a1030"], w: 3,
+   shop: __("花火の屋台"), gm: "fire", gmName: __("花火の連続ボーナス"), gmDesc: __("続けて満足させると<b>花火</b>が上がり、連続ボーナスが<b>2倍</b>になります。"), luck: 6,
+   chara: {name: __("はっぴのいぬ"), line: __("たーまやー！"), fur: "#c7c2b8", ear: "dog", cheek: "#e7b0a0", wear: "#3a6ee8", acc: "hachi"},
+   decor: {id: "ev_natsu", slot: "ceil", name: __("ちょうちん"), emoji: "🏮"}},
+  {id: "tsukimi", name: __("お月見"), ic: "🌕", mark: __("おだんご"), from: [9, 1], to: [9, 30], items: ["moon", "susuki"], title: __("月見の店主"), col: ["#f6e08a", "#14203f"], w: 9,
+   shop: __("月見の縁側"), gm: "dango", gmName: __("お月見ドリンク"), gmDesc: __("3色を重ねる<b>お月見ドリンク</b>の注文が来ます。"), luck: 1,
+   chara: {name: __("月のうさぎ"), line: __("おだんご、ひとつどうぞ"), fur: "#f2efe8", ear: "rabbit", cheek: "#f4b3c2", wear: "#3a2a6a", acc: "halo"},
+   decor: {id: "ev_tsukimi", slot: "wall", name: __("まんまるお月さま"), emoji: "🌕"}},
+  {id: "halloween", name: __("ハロウィン"), ic: "🎃", mark: __("かぼちゃ"), from: [10, 1], to: [10, 31], items: ["pumpkin", "witch"], title: __("かぼちゃの店主"), col: ["#f08a24", "#3a2350"], w: 8,
+   shop: __("おばけ屋敷のカフェ"), gm: "ghost", gmName: __("おばけのいたずら"), gmDesc: __("ときどき<b>おばけ</b>がいたずらして、2本の瓶の中身が入れ替わります（3秒前に予告）。"), luck: 2,
+   chara: {name: __("おばけのモモ"), line: __("ばあっ！ …なんてね"), fur: "#f4f4fa", ear: "ghost", cheek: "#c9b8f0", ghost: true, acc: "witch"},
+   decor: {id: "ev_halloween", slot: "counter", name: __("ジャック・オ・ランタン"), emoji: "🎃"}},
+  {id: "harvest", name: __("収穫祭"), ic: "🍁", mark: __("どんぐり"), from: [11, 1], to: [11, 30], items: ["momiji", "kuri"], title: __("実りの秋の店主"), col: ["#d9643a", "#3a2214"], w: 4,
+   shop: __("もみじの山小屋"), gm: "harvest", gmName: __("大盛り"), gmDesc: __("満タン瓶4本の<b>団体さん</b>がたくさん来ます。代金2倍。"), luck: 0,
+   chara: {name: __("くりきつね"), line: __("秋の実り、もってきたよ"), fur: "#c8743a", ear: "fox", cheek: "#f3b8a0", wear: "#6a4a2a", acc: "kuri"},
+   decor: {id: "ev_harvest", slot: "counter", name: __("ぶどうのかご"), emoji: "🍇"}},
+  {id: "xmas", name: __("クリスマス"), ic: "🎄", mark: __("ベル"), from: [12, 1], to: [12, 25], items: ["antler", "santa"], title: __("聖夜のドリンク係"), col: ["#d33a32", "#1f5a3a"], w: 4,
+   shop: __("雪の聖夜のカフェ"), gm: "gift", gmName: __("サンタのプレゼント"), gmDesc: __("包み紙で色が<b>？</b>で隠れていますが、ときどき<b>サンタ</b>が空き瓶に満タン瓶を届けてくれます。"), luck: 0,
+   chara: {name: __("サンタくま"), line: __("ホッホー！ 良い子にプレゼントだ"), fur: "#8a6a55", ear: "bear", cheek: "#d79a86", wear: "#d33a32", acc: "santa", beard: true},
+   decor: {id: "ev_xmas", slot: "counter", name: __("プレゼントの箱"), emoji: "🎁"}}
 ];
 const EV_NEED = [8, 24];               // この数の印で1つめ・2つめの小物（2つめで称号も）
 const EV_N = 5;                        // イベントのお店のステージ数
@@ -61,7 +61,7 @@ function emAcc(c, acc, s){ const em = EMACC[acc]; if (!em) return false;
   c.font = `${s*(EMACC_TOP[acc] ? .62 : .42)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
   if (EMACC_TOP[acc]) c.fillText(em, 0, -s*.62); else c.fillText(em, s*.34, -s*.38); return true; }
 // 限定インテリアを登録（ショップのインテリアの棚に並ぶ）
-if (!CG) EVENTS.forEach(e => { if (!DECOR.some(d => d.id === e.decor.id)) DECOR.push(Object.assign({how: `イベント「${e.name}」のお店を全部★3でもらえる`}, e.decor)); });
+if (!CG) EVENTS.forEach(e => { if (!DECOR.some(d => d.id === e.decor.id)) DECOR.push(Object.assign({how: __t`イベント「${e.name}」のお店を全部★3でもらえる`}, e.decor)); });
 let evMemo = null, evMemoT = -1;
 function evNow(){
   const m = Math.floor(Date.now()/60000) + (window.__evForce || ""); if (m === evMemoT) return evMemo; evMemoT = m; return (evMemo = evCalc());
@@ -83,11 +83,11 @@ function evAward(n){
   const st = evState(e), before = st.pts; st.pts += n; const got = [];
   EV_NEED.forEach((need, k) => { if (before < need && st.pts >= need){ const key = "acc:" + e.items[k];
     if (!(save.cos || []).includes(key)){ save.cos = (save.cos || []).concat(key); got.push(evAccName(e.items[k])); }
-    if (k === 1 && !(save.titles || []).includes(e.title)){ save.titles = (save.titles || []).concat(e.title); got.push(`称号「${e.title}」`); } } });
+    if (k === 1 && !(save.titles || []).includes(e.title)){ save.titles = (save.titles || []).concat(e.title); got.push(__t`称号「${e.title}」`); } } });
   persist();
-  if (got.length) setTimeout(() => { toastQ.push({ic: e.ic, name: got.join("・"), sub: `${e.name}のごほうび`}); runToast(); }, 1200);
+  if (got.length) setTimeout(() => { toastQ.push({ic: e.ic, name: got.join(__("・")), sub: __t`${e.name}のごほうび`}); runToast(); }, 1200);
   const next = EV_NEED.find(x => x > st.pts);
-  return `<br>${e.ic} ${e.name}の${e.mark} <b>+${n}</b>（${st.pts}${next ? ` / ${next}` : "・全部そろいました"}）` + (got.length ? `<br>${e.name}のごほうび：<b>${got.join("、")}</b>（プロフィールで付けられます）` : "");
+  return __t`<br>${e.ic} ${e.name}の${e.mark} <b>+${n}</b>（${st.pts}${next ? ` / ${next}` : __("・全部そろいました")}）` + (got.length ? __t`<br>${e.name}のごほうび：<b>${got.join(__("、"))}</b>（プロフィールで付けられます）` : "");
 }
 function renderEvent(){
   const el = $("evBanner"), e = evNow();
@@ -95,8 +95,8 @@ function renderEvent(){
   if (!e){ el.classList.add("hidden"); return; }
   const st = evState(e), done = st.pts >= EV_NEED[1], next = EV_NEED.find(x => x > st.pts) || EV_NEED[1], rec = evRec(e), stars = Object.values(rec.st).reduce((a, b) => a + b, 0);
   el.style.setProperty("--ev1", e.col[0]); el.style.setProperty("--ev2", e.col[1]);
-  el.innerHTML = `<span class="evic" aria-hidden="true">${e.ic}</span><span class="evt"><b>${e.name} 開催中！</b><small>${e.end}まで　イベントのお店「${e.shop}」がオープン</small>` +
-    `<span class="evbar"><i style="width:${Math.min(100, st.pts/EV_NEED[1]*100)}%"></i></span><small>${e.mark} ${st.pts}${done ? "　ごほうび全部もらいました！" : ` / ${next}`}　お店の★ ${stars} / ${EV_N*3}</small></span><span class="evgo">お店へ ›</span>`;
+  el.innerHTML = __t`<span class="evic" aria-hidden="true">${e.ic}</span><span class="evt"><b>${e.name} 開催中！</b><small>${e.end}まで　イベントのお店「${e.shop}」がオープン</small>` +
+    __t`<span class="evbar"><i style="width:${Math.min(100, st.pts/EV_NEED[1]*100)}%"></i></span><small>${e.mark} ${st.pts}${done ? __("　ごほうび全部もらいました！") : ` / ${next}`}　お店の★ ${stars} / ${EV_N*3}</small></span><span class="evgo">お店へ ›</span>`;
   el.onclick = openEvShop; el.classList.remove("hidden");
 }
 /* ---------- イベントのお店（5ステージ） ---------- */
@@ -133,24 +133,24 @@ function evTick(){
   if (S.evg === "rain"){
     const c = idx.filter(i => ok(i) && bottles[i].units.length && bottles[i].units.length < CAP);
     if (c.length){ const i = c[Math.floor(Math.random()*c.length)], col = pick(palette()); bottles[i].units.push({c: col}); waveT[i] = T; undoSnap = null;
-      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, `雨もり！ ${CNAME[col]}が1杯`, "#9ec4f0", .8); play("pour", {gain:.25}); if (isFull(bottles[i])) cork(i); }
+      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __t`雨もり！ ${CNAME[col]}が1杯`, "#9ec4f0", .8); play("pour", {gain:.25}); if (isFull(bottles[i])) cork(i); }
     evT = T + 14000; return;
   }
   if (S.evg === "ghost"){
     if (!evWarn){ const c = idx.filter(i => ok(i) && bottles[i].units.length); if (c.length < 2){ evT = T + 5000; return; }
       const a = c.splice(Math.floor(Math.random()*c.length), 1)[0], b = c[Math.floor(Math.random()*c.length)]; evWarn = {a, b, t0: T};
-      floatText(W/2, lay.counterY + 40, "おばけがいたずらしそう…", "#c9b8f0", 1); play("reveal", {gain:.3, rate:.7}); evT = T + 3000; return; }
+      floatText(W/2, lay.counterY + 40, __("おばけがいたずらしそう…"), "#c9b8f0", 1); play("reveal", {gain:.3, rate:.7}); evT = T + 3000; return; }
     const {a, b} = evWarn, hit = i => { const o = bottles[i]; return o && !o.glass && !o.corked && !o.ice && o.lock == null; };
     if ((busy.has(a) || busy.has(b)) && T - evWarn.t0 < 7000) return; evWarn = null;
     if (hit(a) && hit(b) && !busy.has(a) && !busy.has(b)){ gimHit(a); gimHit(b); const t = bottles[a].units; bottles[a].units = bottles[b].units; bottles[b].units = t; waveT[a] = waveT[b] = T; undoSnap = null;
-      floatText(W/2, lay.counterY + 40, "ばあっ！ 中身が入れ替わった", "#c9b8f0", 1.05); play("kira", {gain:.4, rate:.8});
+      floatText(W/2, lay.counterY + 40, __("ばあっ！ 中身が入れ替わった"), "#c9b8f0", 1.05); play("kira", {gain:.4, rate:.8});
       [a, b].forEach(i => { for (let k=0;k<10;k++) parts.push({x: lay.pos[i].x + R(-lay.sh.w*.4, lay.sh.w*.4), y: lay.pos[i].y + R(-lay.sh.H*.3, lay.sh.H*.3), vx: R(-1,1), vy: R(-1.4,-.2), t0: T, life: R(500,900), r: R(1.5,3), ice: true}); }); }
     evT = T + 24000; return;
   }
   if (S.evg === "gift"){
     const i = emptyIdx(), need = wantedNow();
     if (i >= 0 && need.length){ const col = need[0]; bottles[i].units = Array.from({length: CAP}, () => ({c: col})); cork(i); waveT[i] = T; undoSnap = null;
-      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "サンタからのプレゼント！", "#ffd56b", .9); play("bonus", {gain:.5}); evT = T + 30000; }
+      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("サンタからのプレゼント！"), "#ffd56b", .9); play("bonus", {gain:.5}); evT = T + 30000; }
     else evT = T + 5000;
   }
 }
@@ -159,7 +159,7 @@ function evOnSupply(i){
   if (!S || S.evg !== "fuku" || Math.random() >= .18) return;
   const need = wantedNow(), col = need.length ? pick(need) : pick(palette());
   bottles[i].units = Array.from({length: CAP}, () => ({c: col})); cork(i);
-  floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.75, "福袋！ 大当たり", "#ffd56b", .95); play("bonus", {gain:.5});
+  floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.75, __("福袋！ 大当たり"), "#ffd56b", .95); play("bonus", {gain:.5});
 }
 // お客さんが来たとき：イベントのキャラクター・ペアの注文
 function evOnGuest(s, r){
@@ -168,7 +168,7 @@ function evOnGuest(s, r){
   if (!s.cock && !s.vip && !s.sig && r < (S.mode === "event" ? .15 : .05)){ s.evc = true; s.pat *= 1.3; }
   if (S.evg === "pair" && !s.cock && !s.vip && !s.sig && !s.evc && !s.resv && Math.random() < .3){ const c = s.order[0]; s.order = [c, c]; s.got = [false, false]; s.res = [false, false]; s.pair = true; s.favHit = c === FAVC[s.g]; }
 }
-function evArrive(s, k){ if (!s.evc) return; const e = evNow(); if (!e) return; const p = lay.seatPos[k]; floatText(p.x, lay.counterY - 150, `${e.chara.name}「${e.chara.line}」`, e.col[0], .8, 300); play("kira", {gain:.35}); }
+function evArrive(s, k){ if (!s.evc) return; const e = evNow(); if (!e) return; const p = lay.seatPos[k]; floatText(p.x, lay.counterY - 150, __t`${e.chara.name}「${e.chara.line}」`, e.col[0], .8, 300); play("kira", {gain:.35}); }
 function evPay(s){ const e = evNow(); let m = 1;
   if (s.evc && e){ m *= 2; evcServed++; const z = save.evMet || (save.evMet = {}); z[e.id] = (z[e.id] || 0) + 1; }
   if (s.pair) m *= 1.6;
@@ -186,20 +186,20 @@ function endEventStage(){
   const prevBest = rec.best[n] || 0, newBest = money > prevBest && servedN > 0; if (newBest) rec.best[n] = money; if (st > (rec.st[n] || 0)) rec.st[n] = st;
   let decorGot = false; if ([1,2,3,4,5].every(k => (rec.st[k] || 0) >= 3) && !save.decor.owned.includes(e.decor.id)){ save.decor.owned.push(e.decor.id); decorGot = true; }
   const newTr = checkTrophies(true); persist();
-  $("resH").textContent = clear ? `${e.shop} 目標達成！` : "閉店… 目標まであと少し";
+  $("resH").textContent = clear ? __t`${e.shop} 目標達成！` : __("閉店… 目標まであと少し");
   $("resMoney").textContent = yen(money);
-  $("resGoal").innerHTML = `目標 ${yen(S.goal)}` + (clear ? "" : `（あと ${yen(S.goal - money)}）`) + (newBest ? `<span class="newbest">ベスト更新</span>` : `<br>ベスト ${yen(prevBest)}`);
+  $("resGoal").innerHTML = __t`目標 ${yen(S.goal)}` + (clear ? "" : __t`（あと ${yen(S.goal - money)}）`) + (newBest ? __t`<span class="newbest">ベスト更新</span>` : __t`<br>ベスト ${yen(prevBest)}`);
   $("resStars").classList.remove("hidden"); $("resStars").innerHTML = [0,1,2].map(k => `<span class="${k < st ? "on" : ""}">★</span>`).join("");
-  $("resList").innerHTML = [["満足したお客さん", `${servedN}人`], [`${e.chara.name}`, `${evcServed}人`], ["ラッキーカラー", `${CNAME[e.luck]} ${luckyN}本`], ["最高連続", `${maxCombo}連続`], ["帰ってしまったお客さん", `${missed}人`]]
+  $("resList").innerHTML = [[__("満足したお客さん"), __t`${servedN}人`], [`${e.chara.name}`, __t`${evcServed}人`], [__("ラッキーカラー"), __t`${CNAME[e.luck]} ${luckyN}本`], [__("最高連続"), __t`${maxCombo}連続`], [__("帰ってしまったお客さん"), __t`${missed}人`]]
     .map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
   let earned = profitHTML(pf);
-  if (rankAfter > rankBefore) earned += `<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`;
-  if (newTr.length) earned += `<br>トロフィー：<b>${newTr.map(t => t.name).join("、")}</b>`;
+  if (rankAfter > rankBefore) earned += __t`<br>ランクアップ！ <b>ランク${rankAfter}</b>（ごほうび +${yen(rankGift)}）`;
+  if (newTr.length) earned += __t`<br>トロフィー：<b>${newTr.map(t => t.name).join(__("、"))}</b>`;
   earned += evAward(evMarksNow(clear));
-  if (decorGot) earned += `<br>5ステージ全部★3！ 限定インテリア <b>「${e.decor.name}」</b>（ショップのインテリアで飾れます）`;
+  if (decorGot) earned += __t`<br>5ステージ全部★3！ 限定インテリア <b>「${e.decor.name}」</b>（ショップのインテリアで飾れます）`;
   $("resEarned").innerHTML = earned + `</div>`;
   const nx = n < EV_N && (rec.st[n] || 0) >= 1 ? n + 1 : null;
-  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !nx; $("nextBtn").textContent = nx ? `${e.ic}${nx} へ` : n < EV_N ? "クリアで次へ" : "イベントのお店へ";
+  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !nx; $("nextBtn").textContent = nx ? __t`${e.ic}${nx} へ` : n < EV_N ? __("クリアで次へ") : __("イベントのお店へ");
   if (n === EV_N){ $("nextBtn").disabled = false; }
   setTimeout(() => { $("result").classList.remove("hidden"); if (clear){ play("fanfare", {gain:.6}); play("clap", {gain:.45, delay:.3}); } else play("wrong", {gain:.3}); }, 700);
 }
@@ -207,21 +207,21 @@ function evNext(){ const n = S.n; $("result").classList.add("hidden"); if (n < E
 function evIntro(){
   const e = evNow() || EVENTS.find(x => x.id === S.ev), rec = evRec(e), n = S.n;
   $("introH").textContent = `${e.ic} ${e.shop} ${n}`;
-  $("introGoal").textContent = `目標 ${yen(S.goal)}・お客さん ${S.guests}人・${S.colors}色`;
-  $("introRules").innerHTML = `<b>${e.name}だけのしかけ「${e.gmName}」</b><br>${e.gmDesc}<br>` +
-    `・<b>ラッキーカラーは${CNAME[e.luck]}</b>。${CNAME[e.luck]}の注文を2本出すごとに${e.mark}が1つ<br>・<b>${e.chara.name}</b>がときどき来ます。代金2倍で、満足させると${e.mark}が1つ<br>・クリアで${e.mark}2つ。5ステージ全部★3で限定インテリア「${e.decor.name}」`;
-  $("introRec").innerHTML = recBox(`${e.shop} ${n} の記録`, rec.best[n] ? [["ベスト", yen(rec.best[n]), 1], ["星", "★".repeat(rec.st[n] || 0) + "☆".repeat(3 - (rec.st[n] || 0))]] : [], "まだ記録はありません");
+  $("introGoal").textContent = __t`目標 ${yen(S.goal)}・お客さん ${S.guests}人・${S.colors}色`;
+  $("introRules").innerHTML = __t`<b>${e.name}だけのしかけ「${e.gmName}」</b><br>${e.gmDesc}<br>` +
+    __t`・<b>ラッキーカラーは${CNAME[e.luck]}</b>。${CNAME[e.luck]}の注文を2本出すごとに${e.mark}が1つ<br>・<b>${e.chara.name}</b>がときどき来ます。代金2倍で、満足させると${e.mark}が1つ<br>・クリアで${e.mark}2つ。5ステージ全部★3で限定インテリア「${e.decor.name}」`;
+  $("introRec").innerHTML = recBox(__t`${e.shop} ${n} の記録`, rec.best[n] ? [[__("ベスト"), yen(rec.best[n]), 1], [__("星"), "★".repeat(rec.st[n] || 0) + "☆".repeat(3 - (rec.st[n] || 0))]] : [], __("まだ記録はありません"));
   $("intro").classList.remove("hidden"); bgm("w" + S.w);
 }
 function openEvShop(){
   const e = evNow(); if (!e){ showMap(); return; } audio();
   ["map", "play", "result", "intro", "prepSel"].forEach(id => $(id).classList.add("hidden"));
   const rec = evRec(e), st = evState(e), box = $("evStages");
-  $("evH").textContent = `${e.ic} ${e.shop}`; $("evSub").textContent = `${e.name}（〜${e.end}）`;
-  $("evInfo").innerHTML = `<b>しかけ「${e.gmName}」</b>　${e.gmDesc}<br><b>ラッキーカラー</b>　<span class="sigdot" style="background:${COLORS[e.luck]};width:14px;height:14px;vertical-align:-2px"></span> ${CNAME[e.luck]}` +
-    `<br><b>${e.mark}</b> ${st.pts}　${EV_NEED[0]}つで「${evAccName(e.items[0])}」・${EV_NEED[1]}つで「${evAccName(e.items[1])}」と称号「${e.title}」<br><b>限定インテリア</b>「${e.decor.name}」${save.decor.owned.includes(e.decor.id) ? "（もらいました）" : "：5ステージ全部★3"}`;
+  $("evH").textContent = `${e.ic} ${e.shop}`; $("evSub").textContent = __t`${e.name}（〜${e.end}）`;
+  $("evInfo").innerHTML = __t`<b>しかけ「${e.gmName}」</b>　${e.gmDesc}<br><b>ラッキーカラー</b>　<span class="sigdot" style="background:${COLORS[e.luck]};width:14px;height:14px;vertical-align:-2px"></span> ${CNAME[e.luck]}` +
+    __t`<br><b>${e.mark}</b> ${st.pts}　${EV_NEED[0]}つで「${evAccName(e.items[0])}」・${EV_NEED[1]}つで「${evAccName(e.items[1])}」と称号「${e.title}」<br><b>限定インテリア</b>「${e.decor.name}」${save.decor.owned.includes(e.decor.id) ? __("（もらいました）") : __("：5ステージ全部★3")}`;
   { const c = $("evChara"), x = c.getContext("2d"); x.clearRect(0, 0, 150, 150); evDrawChara(x, e, 75, 82, 50, "happy", 600); }
-  $("evCharaT").innerHTML = `<b>${e.chara.name}</b><small>「${e.chara.line}」</small><small>${e.name}のあいだ、どのお店にもときどき来ます。代金2倍</small>`;
+  $("evCharaT").innerHTML = __t`<b>${e.chara.name}</b><small>「${e.chara.line}」</small><small>${e.name}のあいだ、どのお店にもときどき来ます。代金2倍</small>`;
   box.innerHTML = "";
   for (let n = 1; n <= EV_N; n++){ const open = evOpen(n), s2 = rec.st[n] || 0, b = document.createElement("button");
     b.className = "sbtn" + (open ? "" : " locked"); b.innerHTML = `<span class="n">${n}</span><span class="s">${open ? "★".repeat(s2) + "☆".repeat(3 - s2) : "🔒"}</span><span class="b">${open && rec.best[n] ? yen(rec.best[n]) : ""}</span>`;

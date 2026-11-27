@@ -25,7 +25,7 @@ const DRINKS = {
   xmas: "ホットクランベリー|クランベ|steam,バニラミルク|バニラ|milk,雪の結晶ソーダ|結晶|sparkle,ツリーのミント|ミント|,いちごミルク|いちご|milk,ベリーパンチ|パンチ|,ジンジャーティー|ジンジャ|steam,雪どけソーダ|雪ソーダ|fizz"
 };
 const DRINK = {};
-for (const k in DRINKS) DRINK[k] = DRINKS[k].split(",").map(s => { const [name, short, tex] = s.split("|"); return {name, short, tex: tex || ""}; });
+for (const k in DRINKS) DRINK[k] = DRINKS[k].split(",").map(s => { const [name, short, tex] = s.split("|"); return {name: __(name), short: __(short), tex: tex || ""}; });
 let drinkTheme = "w1";
 function setDrinkTheme(){ drinkTheme = S && S.mode === "event" && DRINK[S.ev] ? S.ev : S && S.w && DRINK["w" + S.w] ? "w" + S.w : "w1"; }
 const drinkOf = c => (DRINK[drinkTheme] || DRINK.w1)[c] || {name: CNAME[c], short: CNAME[c], tex: ""};

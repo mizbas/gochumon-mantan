@@ -51,8 +51,8 @@ function drawBranchSign(c, cy){
   c.strokeStyle = "rgba(0,0,0,.5)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + w*.2, 0); c.lineTo(x + w*.2, y); c.moveTo(x + w*.8, 0); c.lineTo(x + w*.8, y); c.stroke();
   c.fillStyle = "#2a1a0c"; rr(c, x - 2, y - 2, w + 4, h + 4, 7); c.fill(); c.fillStyle = "#f3d27a"; rr(c, x, y, w, h, 6); c.fill();
   c.fillStyle = "#5b2a12"; c.textAlign = "center"; c.textBaseline = "middle"; let fs = Math.round(h*.5);
-  do { c.font = `900 ${fs}px "Zen Kaku Gothic New",sans-serif`; fs--; } while (fs > 7 && c.measureText("二号店 営業中").width > w - 8);
-  c.fillText("二号店 営業中", x + w/2, y + h/2 + 1);
+  do { c.font = `900 ${fs}px "Zen Kaku Gothic New",sans-serif`; fs--; } while (fs > 7 && c.measureText(__("二号店 営業中")).width > w - 8);
+  c.fillText(__("二号店 営業中"), x + w/2, y + h/2 + 1);
 }
 // ジュークボックス：右の壁。連続中は光って音符が出る
 function drawJuke(c, cy){
@@ -131,7 +131,7 @@ function drawDecor(c, id, x, y, s, t){ // x,y = 天井:左上(幅s) 壁:上の�
   case "darts": { const r = s*.5, cy0 = y + r; ["#2a2420","#f2e6c8","#c0392b","#f2e6c8","#2f7d32","#c0392b"].forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.arc(x, cy0, r*(1 - k*.16), 0, 7); c.fill(); });
     c.strokeStyle = "#e0b54a"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + r*.15, cy0 - r*.1); c.lineTo(x + r*.75, cy0 - r*.6); c.stroke(); c.fillStyle = "#3a6ee8"; c.beginPath(); c.moveTo(x + r*.75, cy0 - r*.6); c.lineTo(x + r*.95, cy0 - r*.55); c.lineTo(x + r*.8, cy0 - r*.8); c.fill(); break; }
   case "calendar": { const w = s*.9, h = s*1.05, d = todayJST(); c.fillStyle = "#f6ead6"; rr(c, x - w/2, y, w, h, 4); c.fill(); c.fillStyle = "#c0392b"; rr(c, x - w/2, y, w, h*.3, 4); c.fill();
-    c.fillStyle = "#fff"; c.font = `900 ${Math.round(h*.18)}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(`${d.m}月`, x, y + h*.16);
+    c.fillStyle = "#fff"; c.font = `900 ${Math.round(h*.18)}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(IS_EN ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.m-1] : `${d.m}月`, x, y + h*.16);
     c.fillStyle = "#2a1a0c"; c.font = `900 ${Math.round(h*.46)}px "Zen Kaku Gothic New",sans-serif`; c.fillText(`${d.d}`, x, y + h*.64);
     c.fillStyle = "#2a1a0c"; c.beginPath(); c.arc(x - w*.25, y + 2, 2, 0, 7); c.arc(x + w*.25, y + 2, 2, 0, 7); c.fill(); break; }
   case "record": { const w = s*1.1, h = s*1.1; c.fillStyle = "#1e1a16"; rr(c, x - w/2, y, w, h, 3); c.fill(); c.strokeStyle = "#c9962e"; c.lineWidth = 3; rr(c, x - w/2, y, w, h, 3); c.stroke();
@@ -142,7 +142,7 @@ function drawDecor(c, id, x, y, s, t){ // x,y = 天井:左上(幅s) 壁:上の�
     c.fillStyle = "#fff2b0"; c.fillRect(x - w*.08, y + h*.3, w*.05, h*.25); break; }
   case "neonsign": { const w = s*1.9, h = s*.8, on = Math.sin(t/90) > -.9 || Math.floor(t/2000) % 3; c.fillStyle = "rgba(20,10,25,.85)"; rr(c, x - w/2, y, w, h, 8); c.fill();
     c.strokeStyle = "#5a3a6a"; c.lineWidth = 2; rr(c, x - w/2, y, w, h, 8); c.stroke(); c.font = `900 ${Math.round(h*.52)}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
-    c.shadowColor = "#ff4fd0"; c.shadowBlur = on ? 12 : 0; c.fillStyle = on ? "#ffd0f4" : "#7a4a70"; c.fillText("満タン", x, y + h/2 + 1); c.shadowBlur = 0; break; }
+    c.shadowColor = "#ff4fd0"; c.shadowBlur = on ? 12 : 0; c.fillStyle = on ? "#ffd0f4" : "#7a4a70"; c.fillText(__("満タン"), x, y + h/2 + 1); c.shadowBlur = 0; break; }
   case "alembic": { c.fillStyle = "#c98a3a"; c.beginPath(); c.arc(x - s*.15, y - s*.32, s*.3, 0, 7); c.fill(); c.fillRect(x - s*.25, y - s*.06, s*.2, s*.06);
     c.fillStyle = "#e0a85a"; c.beginPath(); c.arc(x - s*.15, y - s*.68, s*.14, 0, 7); c.fill(); c.strokeStyle = "#c98a3a"; c.lineWidth = s*.07; c.beginPath(); c.moveTo(x - s*.05, y - s*.72); c.quadraticCurveTo(x + s*.35, y - s*.85, x + s*.42, y - s*.3); c.stroke();
     c.fillStyle = "rgba(120,200,255,.6)"; c.beginPath(); c.arc(x + s*.42, y - s*.15, s*.13, 0, 7); c.fill(); const bub = (t/400) % 1; c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(x - s*.15, y - s*.3 - bub*s*.2, s*.04, 0, 7); c.fill(); break; }
@@ -215,11 +215,11 @@ function draw(){
     { const d = decorOn("counter"); if (d){ const sz = Math.min(40, lay.seatW*.3); drawDecor(c, d, sz*.85, cy + 1, sz, T); } } }, cy - 90, cy + 8);
   if (happyNow()){ const left = Math.ceil((hhT + HH_LEN - T)/1000), bw = Math.min(W - 24, 260), bx = W/2 - bw/2, by = cy + 30;
     ctx.globalAlpha = .92; ctx.fillStyle = "#3a1f0c"; rr(ctx, bx, by, bw, 26, 13); ctx.fill(); ctx.strokeStyle = `hsl(${(T*.2)%360},90%,65%)`; ctx.lineWidth = 2; rr(ctx, bx, by, bw, 26, 13); ctx.stroke();
-    ctx.fillStyle = "#ffd56b"; ctx.font = `900 13px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`🍻 ハッピーアワー 代金1.5倍　あと${left}秒`, W/2, by + 13); ctx.globalAlpha = 1; }
+    ctx.fillStyle = "#ffd56b"; ctx.font = `900 13px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(__t`🎉 ハッピーアワー 代金1.5倍　あと${left}秒`, W/2, by + 13); ctx.globalAlpha = 1; }
   if (S.reserve && resQ.length){ // 予約ボード
     const bw = Math.min(W - 24, 230), bh = 34, bx = W/2 - bw/2, by = 6;
     ctx.fillStyle = "rgba(30,20,12,.88)"; rr(ctx, bx, by, bw, bh, 10); ctx.fill(); ctx.strokeStyle = "#c9962e"; ctx.lineWidth = 2; rr(ctx, bx, by, bw, bh, 10); ctx.stroke();
-    ctx.fillStyle = "#f3d27a"; ctx.font = `900 12px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("ご予約", bx + 10, by + bh/2);
+    ctx.fillStyle = "#f3d27a"; ctx.font = `900 12px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(__("ご予約"), bx + 10, by + bh/2);
     const cell = 13; let x = bx + 60;
     resQ.slice(0, 2).forEach((o, k) => { if (k){ ctx.fillStyle = "#bba895"; ctx.fillText("→", x - 4, by + bh/2); x += 12; } o.forEach(c => { miniBottle(ctx, x + cell/2, by + bh - 6, 24, COLORS[c], false, c); x += cell; }); x += 12; }); }
   // 仕込み：手数と目安は上の表示に出ているので、絵の中には描かない（飾りと重ならないように）
@@ -231,7 +231,7 @@ function draw(){
   ctx.fillStyle = "#2b3134"; ctx.beginPath(); ctx.ellipse(sk.x, sk.y + sh.H*.24, sw*.36, sh.H*.05, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = "#9aa7ad"; ctx.lineWidth = sh.w*.09; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sk.x + sw*.35, sk.y + sh.H*.18); ctx.lineTo(sk.x + sw*.35, sk.y - sh.H*.05); ctx.quadraticCurveTo(sk.x + sw*.35, sk.y - sh.H*.13, sk.x + sw*.1, sk.y - sh.H*.1); ctx.stroke();
   ctx.fillStyle = on ? "#f2b54a" : "#bba895"; ctx.font = `700 ${Math.max(11, sh.w*.3)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-  ctx.fillText(on ? "ここに捨てる" : "流し", sk.x, sk.y + sh.H*.5);
+  ctx.fillText(on ? __("ここに捨てる") : __("流し"), sk.x, sk.y + sh.H*.5);
 
   // 仕入れ台：次に届く瓶が見えている
   { const su = lay.supply, cw = sh.w*1.3, ch = sh.H*.24, hasEmpty = emptyIdx() >= 0;
@@ -250,8 +250,8 @@ function draw(){
     const short = need.some(c => (have[c]||0) === 0);
     ctx.font = `700 ${Math.max(11, sh.w*.3)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillStyle = !hasEmpty ? "#7d6c5d" : short && Math.sin(T/180) > 0 ? "#f2b54a" : "#bba895";
-    ctx.fillText(supplyLeft <= 0 ? "仕入れ終了" : hasEmpty ? "仕入れ" : "空き瓶なし", su.x, su.y + sh.H*.5);
-    if (supplyLeft < Infinity && supplyLeft > 0){ ctx.font = `700 ${Math.max(10, sh.w*.24)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillStyle = supplyLeft <= 5 ? "#ef6b5b" : "#bba895"; ctx.fillText(`あと${supplyLeft}回`, su.x, su.y + sh.H*.5 + Math.max(13, sh.w*.36)); } }
+    ctx.fillText(supplyLeft <= 0 ? __("仕入れ終了") : hasEmpty ? __("仕入れ") : __("空き瓶なし"), su.x, su.y + sh.H*.5);
+    if (supplyLeft < Infinity && supplyLeft > 0){ ctx.font = `700 ${Math.max(10, sh.w*.24)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillStyle = supplyLeft <= 5 ? "#ef6b5b" : "#bba895"; ctx.fillText(__t`あと${supplyLeft}回`, su.x, su.y + sh.H*.5 + Math.max(13, sh.w*.36)); } }
   // 保管棚
   { const rk = lay.rack, rw = lay.slot*.92, ry = rk.y + sh.H*.18 + sh.w*.55*1.6;
     ctx.fillStyle = room.shelf; rr(ctx, rk.x - rw/2, ry, rw, sh.w*.16, 3); ctx.fill(); ctx.fillStyle = room.stop; ctx.fillRect(rk.x - rw/2 + 3, ry, rw - 6, 2);
@@ -262,7 +262,7 @@ function draw(){
       else { ctx.strokeStyle = "rgba(187,168,149,.25)"; ctx.setLineDash([3,4]); ctx.lineWidth = 1.5; rr(ctx, p.x - ms.w/2, ry - ms.H, ms.w, ms.H - 2, ms.w*.3); ctx.stroke(); ctx.setLineDash([]); } }
     ctx.font = `700 ${Math.max(11, sh.w*.3)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillStyle = stored.some(c => need.includes(c)) && Math.sin(T/180) > 0 ? "#f2b54a" : "#bba895";
-    ctx.fillText(`保管 ${stored.length}/${storeCap}`, rk.x, rk.y + sh.H*.5); }
+    ctx.fillText(__t`保管 ${stored.length}/${storeCap}`, rk.x, rk.y + sh.H*.5); }
   }
   const active = new Map(); pours.forEach(p => { active.set(p.from, p); active.set(p.to, p); });
   // 瓶
@@ -289,7 +289,7 @@ function draw(){
     if (b.drip){ // 一杯ずつの瓶：細い口（首にしずくの印）
       const dy = y - sh.H/2 + sh.H*.1; ctx.fillStyle = "#9ed8f0"; ctx.beginPath(); ctx.moveTo(x + sh.nw + sh.w*.14, dy - sh.w*.16); ctx.quadraticCurveTo(x + sh.nw + sh.w*.28, dy + sh.w*.02, x + sh.nw + sh.w*.14, dy + sh.w*.1); ctx.quadraticCurveTo(x + sh.nw, dy + sh.w*.02, x + sh.nw + sh.w*.14, dy - sh.w*.16); ctx.fill();
       ctx.strokeStyle = "#9ed8f0"; ctx.lineWidth = Math.max(2, sh.w*.06); ctx.beginPath(); ctx.moveTo(x - sh.nw*.55, y - sh.H/2 + sh.H*.02); ctx.lineTo(x - sh.nw*.55, y - sh.H/2 + sh.H*.13); ctx.moveTo(x + sh.nw*.55, y - sh.H/2 + sh.H*.02); ctx.lineTo(x + sh.nw*.55, y - sh.H/2 + sh.H*.13); ctx.stroke();
-      ctx.fillStyle = "#9ed8f0"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("1杯ずつ", p.x, p.y + sh.H/2 + sh.w*.28); }
+      ctx.fillStyle = "#9ed8f0"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(__("1杯ずつ"), p.x, p.y + sh.H/2 + sh.w*.28); }
     if (b.label != null){ // 専用の瓶：首に色の帯と札
       ctx.fillStyle = COLORS[b.label]; rr(ctx, x - sh.nw - sh.t, y - sh.H/2 + sh.H*.06, (sh.nw + sh.t)*2, sh.H*.05, 2); ctx.fill();
       ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(x + sh.nw + sh.w*.12, y - sh.H/2 + sh.H*.14, sh.w*.16, 0, 7); ctx.fill(); ctx.strokeStyle = COLORS[b.label]; ctx.lineWidth = 2; ctx.stroke();
@@ -302,14 +302,14 @@ function draw(){
       ctx.strokeStyle = "#c9962e"; ctx.lineWidth = sh.w*.08; ctx.beginPath(); ctx.arc(x, ly - lw*.35, lw*.32, Math.PI, 0); ctx.stroke();
       ctx.fillStyle = "#e0b54a"; rr(ctx, x - lw/2, ly - lw*.35, lw, lw*.8, lw*.15); ctx.fill(); ctx.fillStyle = COLORS[c]; ctx.beginPath(); ctx.arc(x, ly + lw*.05, lw*.22, 0, 7); ctx.fill();
       if (save.cb) sym(ctx, c, x, ly + lw*.05, lw*.14);
-      if (b.lock != null){ ctx.fillStyle = "#f3d27a"; ctx.font = `900 ${Math.max(10, sh.w*.24)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(`あと${Math.max(0, Math.ceil((LOCK_LEN - (T - (b.lockT0||0)))/1000))}秒`, x, ly + lw*.5); }
-      if (warn){ ctx.fillStyle = "#f3d27a"; ctx.font = `900 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(`🔒まもなく ${Math.max(1, Math.ceil((3000 - (T - lockWarn.t0))/1000))}`, p.x, p.y - sh.H/2 - sh.w*.3); }
+      if (b.lock != null){ ctx.fillStyle = "#f3d27a"; ctx.font = `900 ${Math.max(10, sh.w*.24)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(__t`あと${Math.max(0, Math.ceil((LOCK_LEN - (T - (b.lockT0||0)))/1000))}秒`, x, ly + lw*.5); }
+      if (warn){ ctx.fillStyle = "#f3d27a"; ctx.font = `900 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(__t`🔒まもなく ${Math.max(1, Math.ceil((3000 - (T - lockWarn.t0))/1000))}`, p.x, p.y - sh.H/2 - sh.w*.3); }
       ctx.restore(); }
     if (freezeWarn && freezeWarn.i === i){ const k = Math.min(1, (T - freezeWarn.t0)/FREEZE_WARN);
       ctx.save(); ctx.globalAlpha = .15 + .45*k; ctx.fillStyle = "rgba(190,230,250,.8)"; rr(ctx, x - sh.w*.62, y - sh.H*.56, sh.w*1.24, sh.H*1.1, sh.w*.3); ctx.fill(); ctx.globalAlpha = 1;
       ctx.strokeStyle = `rgba(235,250,255,${.4 + .5*Math.abs(Math.sin(T/120))})`; ctx.lineWidth = 2; ctx.setLineDash([4,4]); rr(ctx, x - sh.w*.62, y - sh.H*.56, sh.w*1.24, sh.H*1.1, sh.w*.3); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#e9f7fd"; ctx.font = `900 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-      ctx.fillText(`❄凍りそう！ ${Math.max(1, Math.ceil((FREEZE_WARN - (T - freezeWarn.t0))/1000))}`, p.x, p.y - sh.H/2 - sh.w*.3); ctx.restore(); }
+      ctx.fillText(__t`❄凍りそう！ ${Math.max(1, Math.ceil((FREEZE_WARN - (T - freezeWarn.t0))/1000))}`, p.x, p.y - sh.H/2 - sh.w*.3); ctx.restore(); }
     const melt = b.meltT != null && T - b.meltT < 600 ? 1 - (T - b.meltT)/600 : 0;
     if (b.ice || melt){
       ctx.save(); ctx.globalAlpha = b.ice ? 1 : melt;
@@ -326,17 +326,17 @@ function draw(){
       ctx.strokeStyle = `rgba(255,170,220,${.5 + .3*Math.sin(T/300)})`; ctx.lineWidth = 2.5; rr(ctx, x - sh.w*.74, y - sh.H*.58, sh.w*1.48, sh.H*1.14, sh.w*.3); ctx.stroke();
       ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
       const ly = p.y + sh.H/2 + sh.w*.28;
-      if (st && st.u.length && !st.ok){ ctx.fillStyle = Math.sin(T/160) > 0 ? "#ef6b5b" : "#ffb3e6"; ctx.fillText("✗ 流しへ", p.x, ly); }
-      else if (st && st.next != null){ ctx.fillStyle = "#ffb3e6"; ctx.fillText("次：" + CNAME[st.next], p.x, ly); ctx.fillStyle = COLORS[st.next]; ctx.beginPath(); ctx.arc(p.x, ly + sh.w*.5, sh.w*.13, 0, 7); ctx.fill(); if (save.cb) sym(ctx, st.next, p.x, ly + sh.w*.5, sh.w*.09); }
-      else { ctx.fillStyle = "#d9a6c4"; ctx.fillText(st && !st.g ? "レインボー用" : "レインボー", p.x, ly); if (st && !st.g){ ctx.font = `700 ${Math.max(9, sh.w*.2)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillText("注文待ち", p.x, ly + sh.w*.34); } }
+      if (st && st.u.length && !st.ok){ ctx.fillStyle = Math.sin(T/160) > 0 ? "#ef6b5b" : "#ffb3e6"; ctx.fillText(__("✗ 流しへ"), p.x, ly); }
+      else if (st && st.next != null){ ctx.fillStyle = "#ffb3e6"; ctx.fillText(__("次：") + CNAME[st.next], p.x, ly); ctx.fillStyle = COLORS[st.next]; ctx.beginPath(); ctx.arc(p.x, ly + sh.w*.5, sh.w*.13, 0, 7); ctx.fill(); if (save.cb) sym(ctx, st.next, p.x, ly + sh.w*.5, sh.w*.09); }
+      else { ctx.fillStyle = "#d9a6c4"; ctx.fillText(st && !st.g ? __("レインボー用") : __("レインボー"), p.x, ly); if (st && !st.g){ ctx.font = `700 ${Math.max(9, sh.w*.2)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillText(__("注文待ち"), p.x, ly + sh.w*.34); } }
       return; }
     if (b.corked && S.mode !== "prep" && !wantedNow().includes(b.units[0].c)){ ctx.fillStyle = "#bba895"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-      ctx.fillText("注文待ち", p.x, p.y - sh.H/2 - sh.w*.3); }
+      ctx.fillText(__("注文待ち"), p.x, p.y - sh.H/2 - sh.w*.3); }
     else if (b.keg){ ctx.fillStyle = b.corked ? "#ffd56b" : "#d8b98a"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(b.corked ? `ジャグ あと${Math.round(b.units.length/CAP)}人分` : `ジャグ ${b.units.length}/${KEG}杯`, p.x, p.y + sh.H/2 + sh.w*.28); }
+      ctx.fillText(b.corked ? __t`ジャグ あと${Math.round(b.units.length/CAP)}人分` : __t`ジャグ ${b.units.length}/${KEG}杯`, p.x, p.y + sh.H/2 + sh.w*.28); }
     else if (b.label != null || b.small){ ctx.fillStyle = b.label != null ? COLORS[b.label] : "#d8b98a"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(b.label != null ? CNAME[b.label] + "専用" : "3杯まで", p.x, p.y + sh.H/2 + sh.w*.28); }
-    else if (!b.units.length && !b.ice && !b.drip){ ctx.fillStyle = "#7d6c5d"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("空き瓶", p.x, p.y + sh.H/2 + sh.w*.28); }
+      ctx.fillText(b.label != null ? CNAME[b.label] + __("専用") : __("3杯まで"), p.x, p.y + sh.H/2 + sh.w*.28); }
+    else if (!b.units.length && !b.ice && !b.drip){ ctx.fillStyle = "#7d6c5d"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(__("空き瓶"), p.x, p.y + sh.H/2 + sh.w*.28); }
   });
   // 注いでいる瓶
   pours = pours.filter(p => {
@@ -385,7 +385,7 @@ function draw(){
     ctx.save(); ctx.fillStyle = `rgba(4,8,22,${flick})`; ctx.fillRect(0, cy + 18, W, H - cy - 18);
     if (on){ const bx = beamX(), g = ctx.createLinearGradient(bx - lay.slot, 0, bx + lay.slot, 0); g.addColorStop(0, "rgba(255,240,180,0)"); g.addColorStop(.5, "rgba(255,240,180,.22)"); g.addColorStop(1, "rgba(255,240,180,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W*.17, cy*.14); ctx.lineTo(bx - lay.slot*.8, H); ctx.lineTo(bx + lay.slot*.8, H); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#cfe0ff"; ctx.font = `900 13px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`停電中… あと${Math.ceil((darkT + DARK_LEN - T)/1000)}秒`, W/2, cy + 40); }
+      ctx.fillStyle = "#cfe0ff"; ctx.font = `900 13px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(__t`停電中… あと${Math.ceil((darkT + DARK_LEN - T)/1000)}秒`, W/2, cy + 40); }
     ctx.restore(); }
   floats = floats.filter(f => T - f.t0 < 1400);
   floats.forEach(f => { const a = (T - f.t0)/1400; if (a < 0) return; ctx.globalAlpha = a < .8 ? 1 : (1 - a)/.2;
@@ -449,7 +449,7 @@ function drawPrepShelf(sh, cy){
     const seen = {}; bottles.forEach(b => b.units.forEach(u => { if (!u.h) seen[u.c] = (seen[u.c] || 0) + 1; }));
     const left = []; for (let c = 0; c < S.colors; c++){ const r = CAP - (seen[c] || 0); if (r > 0) left.push([c, r]); }
     const y = cy + 15, r = 6.5; ctx.font = `700 12px "Zen Kaku Gothic New",sans-serif`; ctx.textBaseline = "middle";
-    const label = left.length ? "？の中身" : "？はもうありません", lw = ctx.measureText(label).width, iw = r*2 + 3 + ctx.measureText("×4").width + 9, tw = lw + 8 + left.length*iw; const sc = Math.min(1, (W - 12)/tw); ctx.save(); ctx.translate(W/2, y); ctx.scale(sc, sc); ctx.translate(-W/2, -y); let x = W/2 - tw/2;
+    const label = left.length ? __("？の中身") : __("？はもうありません"), lw = ctx.measureText(label).width, iw = r*2 + 3 + ctx.measureText("×4").width + 9, tw = lw + 8 + left.length*iw; const sc = Math.min(1, (W - 12)/tw); ctx.save(); ctx.translate(W/2, y); ctx.scale(sc, sc); ctx.translate(-W/2, -y); let x = W/2 - tw/2;
     ctx.fillStyle = "#bba895"; ctx.textAlign = "left"; ctx.fillText(label, x, y); x += lw + 8;
     left.forEach(([c, n]) => { ctx.fillStyle = COLORS[c]; ctx.beginPath(); ctx.arc(x + r, y, r, 0, 7); ctx.fill(); if (save.cb) sym(ctx, c, x + r, y, r*.7);
       ctx.fillStyle = "#f6ead6"; ctx.textAlign = "left"; ctx.fillText("×" + n, x + r*2 + 3, y); x += iw; }); ctx.restore(); }

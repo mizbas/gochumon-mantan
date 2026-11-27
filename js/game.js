@@ -150,7 +150,7 @@ const PREP_CH = [[3,2,0,0],[4,2,0,0],[5,2,0,0],[5,2,0,0,0,0,1,0],[6,2,0,0],[6,2,
 const prepGx = ch => ({key: ch[5] || 0, label: ch[6] || 0, small: ch[7] || 0, drip: ch[8] || 0});
 const prepExOf = g => ({lab: g && g.lab, caps: g && g.caps, drip: g && g.drip});
 const PREP_N = 8;
-const prepId = (c, n) => `p${c}-${n}`, prepName = id => "仕込み " + id.slice(1);
+const prepId = (c, n) => `p${c}-${n}`, prepName = id => __("仕込み ") + id.slice(1);
 const prepCache = {};
 // 目安の手数：いちばん少ない手数（すべての手を調べて出したもの）
 const PREP_OPT = {"p1-1":9,"p1-2":6,"p1-3":9,"p1-4":7,"p1-5":9,"p1-6":5,"p1-7":5,"p1-8":7,"p2-1":10,"p2-2":11,"p2-3":11,"p2-4":10,"p2-5":10,"p2-6":10,"p2-7":11,"p2-8":12,"p3-1":17,"p3-2":12,"p3-3":16,"p3-4":13,"p3-5":14,"p3-6":16,"p3-7":13,"p3-8":16,"p5-1":18,"p5-2":18,"p5-3":19,"p5-4":19,"p5-5":19,"p5-6":19,"p5-7":20,"p5-8":19,"p7-1":21,"p7-2":21,"p7-3":20,"p7-4":21,"p7-5":21,"p7-6":22,"p7-7":20,"p7-8":24,"p11-1":12,"p11-2":17,"p11-3":11,"p11-4":17,"p11-5":12,"p11-6":15,"p11-7":17,"p11-8":12,"p12-1":19,"p12-2":18,"p12-3":18,"p12-4":16,"p12-5":16,"p12-6":16,"p12-7":19,"p12-8":17,"p13-1":19,"p13-2":17,"p13-3":25,"p13-4":20,"p13-5":23,"p13-6":18,"p13-7":23,"p13-8":21,"p4-1":11,"p4-2":19,"p4-3":14,"p4-4":13,"p4-5":14,"p4-6":16,"p4-7":17,"p4-8":18,"p10-1":23,"p10-2":27,"p10-3":26,"p10-4":27,"p10-5":26,"p10-6":28,"p10-7":29,"p10-8":26,"p6-1":21,"p6-2":20,"p6-3":19,"p6-4":16,"p6-5":19,"p6-6":20,"p6-7":21,"p6-8":18,"p9-1":23,"p9-2":27,"p9-3":23,"p9-4":26,"p9-5":27,"p9-6":23,"p9-7":25,"p9-8":25,"p8-1":23,"p8-2":24,"p8-3":24,"p8-4":24,"p8-5":23,"p8-6":24,"p8-7":23,"p8-8":25};
@@ -179,7 +179,7 @@ const clothNow = () => bottles.map(b => b.cloth ? {c: b.cloth.c, n: b.cloth.n} :
 function clothCheck(){
   if (!bottles.some(b => b.cloth)) return;
   const L = clothLocks(prepState(), clothNow());
-  bottles.forEach((b, i) => { if (b.cloth && !L[i]){ b.cloth = null; b.clothOffT = T; play("kira", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, b.keyB ? "カギが開いた！" : "ふきんが取れた！", "#ffd56b", .9); } });
+  bottles.forEach((b, i) => { if (b.cloth && !L[i]){ b.cloth = null; b.clothOffT = T; play("kira", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, b.keyB ? __("カギが開いた！") : __("ふきんが取れた！"), "#ffd56b", .9); } });
 }
 function prepCheck(){
   if (S.mode !== "prep" || ended) return;
@@ -189,12 +189,12 @@ function prepCheck(){
   const st = prepState(); let any = false;
   bottles.forEach((a, i) => { if (any || !a.units.length || a.corked || a.ice || a.cloth) return; const c = a.units[a.units.length-1].c;
     bottles.forEach((b, j) => { if (i !== j && !b.corked && !b.ice && !b.cloth && b.units.length < capOf(b) && (b.label == null || b.label === c) && (!b.units.length || b.units[b.units.length-1].c === c)) any = true; }); });
-  if (!any && !bottles.some(b => b.ice)) floatText(W/2, lay.counterY + 40, "手詰まり！「↶ 戻す」かやり直しで", "#ef6b5b", .9);
+  if (!any && !bottles.some(b => b.ice)) floatText(W/2, lay.counterY + 40, __("手詰まり！「↶ 戻す」かやり直しで"), "#ef6b5b", .9);
 }
 function prepHintGo(){
   if (S.mode !== "prep" || !running || paused || pours.length) return;
   const sol = prepSolve(prepState(), CAP, 400000, clothNow(), true, prepExNow()) || prepSolve(prepState(), CAP, 60000, clothNow(), false, prepExNow()); /* ヒントも、いちばん少ない手数の道を教える */
-  if (!sol || !sol.length){ floatText(W/2, lay.counterY + 40, "この形からは解けないかも。戻してみよう", "#ef6b5b", .85); play("bad", {gain:.3}); return; }
+  if (!sol || !sol.length){ floatText(W/2, lay.counterY + 40, __("この形からは解けないかも。戻してみよう"), "#ef6b5b", .85); play("bad", {gain:.3}); return; }
   if (!prepHint || !prepHint.used){ prepHelp = Math.min(2, prepHelp + 1); }
   prepHint = {from: sol[0].from, to: sol[0].to, used: true}; sel = -1; play("kira", {gain:.4}); hud();
 }
@@ -208,13 +208,13 @@ function endPrep(){
   const reward = first ? 100*S.ch : 0; save.wallet += reward;
   const cleared = Object.keys(save.prep.stars).length; claim("prep", cleared); claim("master", masterCount(save)); countDay();
   const newTr = checkTrophies(true); persist();
-  $("resH").textContent = master ? "👑 名人！ 仕込み完了" : "仕込み完了！"; $("resMoney").textContent = `${prepMoves}手`;
-  $("resGoal").innerHTML = `目安 ${S.par}手` + (prev ? `　ベスト ${Math.min(prev, prepMoves)}手` : "") + (prepHelp ? `<br><small>助けを使ったので★は最大${prepStarCap()}つ</small>` : "");
+  $("resH").textContent = master ? __("👑 名人！ 仕込み完了") : __("仕込み完了！"); $("resMoney").textContent = __t`${prepMoves}手`;
+  $("resGoal").innerHTML = __t`目安 ${S.par}手` + (prev ? __t`　ベスト ${Math.min(prev, prepMoves)}手` : "") + (prepHelp ? __t`<br><small>助けを使ったので★は最大${prepStarCap()}つ</small>` : "");
   $("resStars").classList.remove("hidden"); $("resStars").innerHTML = [0,1,2].map(k => `<span class="${k < st ? "on" : ""}">★</span>`).join("");
-  $("resList").innerHTML = [["かかった手数", `${prepMoves}手`], ["目安の手数", `${S.par}手（以内で👑名人）`], ["★3", `${prepLine3()}手まで`], ["★2", `${prepLine2()}手まで`]].map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
-  $("resEarned").innerHTML = `<div class="earned">` + (first ? `はじめてクリア！ 財布に <b>+${yen(reward)}</b>` : `クリア済みの仕込みです`) + `（仕込みクリア ${cleared}問）` + (newTr.length ? `<br>トロフィー：<b>${newTr.map(t => t.name).join("、")}</b>` : "") + `</div>`;
+  $("resList").innerHTML = [[__("かかった手数"), __t`${prepMoves}手`], [__("目安の手数"), __t`${S.par}手（以内で👑名人）`], ["★3", __t`${prepLine3()}手まで`], ["★2", __t`${prepLine2()}手まで`]].map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
+  $("resEarned").innerHTML = `<div class="earned">` + (first ? __t`はじめてクリア！ 財布に <b>+${yen(reward)}</b>` : __t`クリア済みの仕込みです`) + __t`（仕込みクリア ${cleared}問）` + (newTr.length ? __t`<br>トロフィー：<b>${newTr.map(t => t.name).join(__("、"))}</b>` : "") + `</div>`;
   const [c, n] = id.slice(1).split("-").map(Number), nx = n < PREP_N ? prepId(c, n+1) : c < PREP_CH.length ? prepId(c+1, 1) : null;
-  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !nx; $("nextBtn").textContent = nx ? `${prepName(nx)} へ` : "全部クリア！";
+  $("nextBtn").classList.remove("hidden"); $("nextBtn").disabled = !nx; $("nextBtn").textContent = nx ? __t`${prepName(nx)} へ` : __("全部クリア！");
   resNext = nx;
   setTimeout(() => { $("result").classList.remove("hidden"); play("fanfare", {gain:.55}); }, 500);
 }
@@ -235,17 +235,17 @@ function openPrepSel(){
   ["map","play","result","intro"].forEach(id => $(id).classList.add("hidden"));
   const box = $("prepList"); box.innerHTML = "";
   { const pd = pdToday(), c = prepDailyCh(), [k] = PREP_CH[c-1], b = document.createElement("button"); b.className = "spbtn pdbtn";
-    b.innerHTML = `<span class="ic">📅</span><span style="text-align:left"><b>今日の仕込み（${prepDailyWd()}曜日）</b><small>みんな同じ1問・${k}色　${pd && pd.best ? `今日のベスト ${pd.best}手 ${"★".repeat(pd.st)}` : "まだ解いていません"}</small></span>`;
+    b.innerHTML = __t`<span class="ic">📅</span><span style="text-align:left"><b>今日の仕込み（${prepDailyWd()}曜日）</b><small>みんな同じ1問・${k}色　${pd && pd.best ? __t`今日のベスト ${pd.best}手 ${"★".repeat(pd.st)}` : __("まだ解いていません")}</small></span>`;
     b.onclick = () => { audio(); $("prepSel").classList.add("hidden"); showIntro("pd"); }; box.appendChild(b); }
   PREP_CH.forEach(([k, e, hide, ice, cloth, key, label, small, drip], ci) => {
     const c = ci + 1, open = prepUnlocked(prepId(c, 1));
     let tot = 0; for (let n=1;n<=PREP_N;n++) tot += save.prep.stars[prepId(c, n)] || 0;
     const sec = document.createElement("div"); sec.className = "world" + (open ? "" : " soon");
-    sec.innerHTML = `<h2>仕込み ${c}章 <small>${open ? `★ ${tot} / ${PREP_N*3}` : "🔒"}</small></h2><p style="margin:0;color:var(--mute);font-size:13px">${k}色・空き瓶${e}本${hide ? "・？の色" : ""}${ice ? "・凍った瓶" : ""}${cloth ? "・ふきんの瓶" : ""}${key ? "・カギの瓶" : ""}${label ? "・専用の瓶" : ""}${small ? "・上げ底の瓶" : ""}${drip ? "・一杯ずつの瓶" : ""}</p>`;
+    sec.innerHTML = __t`<h2>仕込み ${c}章 <small>${open ? `★ ${tot} / ${PREP_N*3}` : "🔒"}</small></h2><p style="margin:0;color:var(--mute);font-size:13px">${k}色・空き瓶${e}本${hide ? __("・？の色") : ""}${ice ? __("・凍った瓶") : ""}${cloth ? __("・ふきんの瓶") : ""}${key ? __("・カギの瓶") : ""}${label ? __("・専用の瓶") : ""}${small ? __("・上げ底の瓶") : ""}${drip ? __("・一杯ずつの瓶") : ""}</p>`;
     if (open){ const grid = document.createElement("div"); grid.className = "stages";
       for (let n=1;n<=PREP_N;n++){ const id = prepId(c, n), lock = !prepUnlocked(id), s2 = save.prep.stars[id] || 0, best = save.prep.best[id];
         const b = document.createElement("button"); b.className = "sbtn" + (lock ? " locked" : "");
-        b.innerHTML = `<span class="n">${c}-${n}</span><span class="s">${lock ? "🔒" : "★".repeat(s2) + "☆".repeat(3-s2)}</span><span class="b">${!lock && best ? ((save.prep.master || {})[id] ? "👑" : "") + best + "手" : ""}</span>`;
+        b.innerHTML = `<span class="n">${c}-${n}</span><span class="s">${lock ? "🔒" : "★".repeat(s2) + "☆".repeat(3-s2)}</span><span class="b">${!lock && best ? ((save.prep.master || {})[id] ? "👑" : "") + best + __("手") : ""}</span>`;
         b.onclick = () => { audio(); if (lock){ play("bad", {gain:.3}); return; } $("prepSel").classList.add("hidden"); showIntro(id); };
         grid.appendChild(b); }
       sec.appendChild(grid); }
@@ -262,7 +262,7 @@ function dailyDef(){
   const w = 1 + Math.floor(r()*5), colors = 5 + Math.floor(r()*3);
   const pool = ["hide","rush","ice","supply","keg","lock","dark"], gm = [];
   while (gm.length < 2){ const g = pool[Math.floor(r()*pool.length)]; if (!gm.includes(g)) gm.push(g); }
-  const d = {id:"日替わり", mode:"daily", w, n:0, colors, ord:[1,3], seats:3, guests:12, pat:60, shelf:colors, spare:2, seed, key: todayKey(), label:`${t.m}月${t.d}日`, gm};
+  const d = {id:__("日替わり"), mode:"daily", w, n:0, colors, ord:[1,3], seats:3, guests:12, pat:60, shelf:colors, spare:2, seed, key: todayKey(), label:__t`${t.m}月${t.d}日`, gm};
   if (gm.includes("hide")){ d.hide = true; d.pat += 4; }
   if (gm.includes("rush")) d.rush = .3;
   if (gm.includes("ice")){ d.ice = colors >= 7 ? [2,3] : [1,2]; d.pat += 2; }
@@ -273,7 +273,7 @@ function dailyDef(){
   d.goal = Math.round((4500 + 250*(colors-5) - (d.hide ? 300 : 0) - (d.supply ? 200 : 0) - (d.ice ? 200 : 0))/100)*100;
   return d;
 }
-const ENDLESS = () => ({id:"エンドレス", mode:"endless", w:1, n:0, colors:4, ord:[1,2], seats:3, guests:Infinity, pat:62, shelf:5, spare:2, goal:0});
+const ENDLESS = () => ({id:__("エンドレス"), mode:"endless", w:1, n:0, colors:4, ord:[1,2], seats:3, guests:Infinity, pat:62, shelf:5, spare:2, goal:0});
 function startPrep(){
   bottles = S.prep.st.map((u, k) => ({units: u.map((c, j) => ({c, id: k*10 + j, h: S.hide && j < u.length - 1 && u.length === CAP})), spare: !u.length})); prepKnown = new Set();
   seats = []; sel = -1; pours = []; flights = []; busy = new Set(); lift = bottles.map(() => 0); moveQ = [];
@@ -296,21 +296,21 @@ function endlessStep(){
   const lv = 1 + Math.floor(servedN/5); if (lv <= elvl) return;
   elvl = lv; const msg = [];
   S.pat = 62*(lv <= 10 ? 1 - .035*(lv-1) : Math.max(.3, .685*Math.pow(.96, lv-10)));
-  if ((lv === 11 || lv === 18) && S.colors < 8){ S.colors++; bottles.push({units: [], spare:true}); lift.push(0); layout(); msg.push(`新しい色「${CNAME[S.colors-1]}」が入荷`); }
-  if (lv === 13){ S.rush = .45; msg.push("急ぎのお客さんが増えた"); }
-  if (lv === 14){ S.vip = .3; msg.push("団体さんが増えた"); }
-  if (lv === 16) msg.push("待ち時間がどんどん短く");
-  if (lv === 20){ S.rush = .5; S.vip = .35; msg.push("店は大混雑！"); }
-  if ((lv === 3 || lv === 5) && S.colors < 6){ S.colors++; bottles.push({units: [], spare:true}); lift.push(0); layout(); msg.push(`新しい色「${CNAME[S.colors-1]}」が入荷`); }
-  if (lv === 4){ S.ord = [1,3]; msg.push("注文が増えてきた"); }
-  if (lv === 8){ S.ord = [2,3]; msg.push("大口の注文が中心に"); }
-  if (lv === 6){ S.rush = .25; msg.push("急ぎのお客さんが来はじめた"); }
+  if ((lv === 11 || lv === 18) && S.colors < 8){ S.colors++; bottles.push({units: [], spare:true}); lift.push(0); layout(); msg.push(__t`新しい色「${CNAME[S.colors-1]}」が入荷`); }
+  if (lv === 13){ S.rush = .45; msg.push(__("急ぎのお客さんが増えた")); }
+  if (lv === 14){ S.vip = .3; msg.push(__("団体さんが増えた")); }
+  if (lv === 16) msg.push(__("待ち時間がどんどん短く"));
+  if (lv === 20){ S.rush = .5; S.vip = .35; msg.push(__("店は大混雑！")); }
+  if ((lv === 3 || lv === 5) && S.colors < 6){ S.colors++; bottles.push({units: [], spare:true}); lift.push(0); layout(); msg.push(__t`新しい色「${CNAME[S.colors-1]}」が入荷`); }
+  if (lv === 4){ S.ord = [1,3]; msg.push(__("注文が増えてきた")); }
+  if (lv === 8){ S.ord = [2,3]; msg.push(__("大口の注文が中心に")); }
+  if (lv === 6){ S.rush = .25; msg.push(__("急ぎのお客さんが来はじめた")); }
   if (lv === 10) S.rush = .35;
-  if (lv === 7){ S.hide = true; msg.push("仕入れに？の色がまざる"); }
-  if (lv === 9){ S.vip = .2; msg.push("団体さんが来はじめた"); }
-  if (lv % 5 === 0 && lives < 3){ lives++; msg.push("ハート +1"); }
+  if (lv === 7){ S.hide = true; msg.push(__("仕入れに？の色がまざる")); }
+  if (lv === 9){ S.vip = .2; msg.push(__("団体さんが来はじめた")); }
+  if (lv % 5 === 0 && lives < 3){ lives++; msg.push(__("ハート +1")); }
   claim("elv", lv);
-  floatText(W/2, lay.counterY + 40, `レベル${lv}！`, "#f6c945", 1.4, 300);
+  floatText(W/2, lay.counterY + 40, __t`レベル${lv}！`, "#f6c945", 1.4, 300);
   msg.forEach((m, k) => floatText(W/2, lay.counterY + 74 + k*24, m, "#f6ead6", .8, 500 + k*150));
   play("bonus", {gain:.55, delay:.5});
 }
@@ -421,16 +421,16 @@ function hintMove(){
   return null;
 }
 const TUT = [
-  {msg: "いらっしゃいませ！ 上の<b>吹き出し</b>が、お客さんの注文です。注文の色の瓶を<b>満タン</b>にして渡します。", next: true},
-  {msg: "<b>指のところの瓶</b>をタップして選びましょう。", pick: true},
-  {msg: "次に<b>注ぎ先の瓶</b>をタップ。同じ色の上か、空き瓶にだけ注げます。", pour: true},
-  {msg: "その調子！ 同じ色を<b>4杯</b>そろえると栓が閉まって満タン瓶になります。指の案内に沿って続けましょう。", loop: true},
-  {msg: "満タン！ 満タン瓶は、その色を頼んだお客さんに<b>自動で渡ります</b>（頼んだ人がいなければ「注文待ち」で棚に置いておきます）。注文の瓶を全部渡すと代金がもらえます。", next: true},
-  {msg: "空き瓶があるときは<b>「仕入れ」</b>をタップすると、上に見えている中身が空き瓶に入ります。仕入れ1回ごとに仕入れ代がかかります。", supply: true},
-  {msg: "これで基本はおしまい！ 困ったら瓶を選んで<b>流し</b>へ。間違えたら上の<b>「↶ 戻す」</b>で1手戻せます。<br>あとは自由に営業してみましょう！", next: true, last: true},
+  {msg: __("いらっしゃいませ！ 上の<b>吹き出し</b>が、お客さんの注文です。注文の色の瓶を<b>満タン</b>にして渡します。"), next: true},
+  {msg: __("<b>指のところの瓶</b>をタップして選びましょう。"), pick: true},
+  {msg: __("次に<b>注ぎ先の瓶</b>をタップ。同じ色の上か、空き瓶にだけ注げます。"), pour: true},
+  {msg: __("その調子！ 同じ色を<b>4杯</b>そろえると栓が閉まって満タン瓶になります。指の案内に沿って続けましょう。"), loop: true},
+  {msg: __("満タン！ 満タン瓶は、その色を頼んだお客さんに<b>自動で渡ります</b>（頼んだ人がいなければ「注文待ち」で棚に置いておきます）。注文の瓶を全部渡すと代金がもらえます。"), next: true},
+  {msg: __("空き瓶があるときは<b>「仕入れ」</b>をタップすると、上に見えている中身が空き瓶に入ります。仕入れ1回ごとに仕入れ代がかかります。"), supply: true},
+  {msg: __("これで基本はおしまい！ 困ったら瓶を選んで<b>流し</b>へ。間違えたら上の<b>「↶ 戻す」</b>で1手戻せます。<br>あとは自由に営業してみましょう！"), next: true, last: true},
 ];
 function tutShow(){
-  const st = TUT[tut.step]; $("tutTx").innerHTML = st.msg; $("tutNext").classList.toggle("hidden", !st.next); $("tutNext").textContent = st.last ? "はじめる" : "次へ";
+  const st = TUT[tut.step]; $("tutTx").innerHTML = st.msg; $("tutNext").classList.toggle("hidden", !st.next); $("tutNext").textContent = st.last ? __("はじめる") : __("次へ");
   $("tutBox").classList.remove("hidden"); paused = !!st.next;
 }
 function tutGo(step){ tut.step = step; if (step >= TUT.length){ tutEnd(); return; } tutShow(); }
@@ -498,17 +498,17 @@ function payGuest(k){
   const left = Math.max(0, 1 - (T - s.t0)/s.pat);
   const base = PRICE*n*(1 + .1*upg("price"))*(s.rush ? 1.4 : 1)*(s.vip ? 2 : 1)*(s.critic ? 2.5 : 1)*(happyNow() ? 1.5 : 1)*(s.favHit ? 1.2 : 1)*(s.sig ? 1.5 : 1)*evPay(s);
   const resvOK = !!s.kegN; /* ジャグから出した注文があると1.3倍 */
-  if (resvOK){ floatText(sp.x, sp.y - 140, "ジャグ出し！ ×1.3", "#ffd56b", .9, 480); }
+  if (resvOK){ floatText(sp.x, sp.y - 140, __("ジャグ出し！ ×1.3"), "#ffd56b", .9, 480); }
   const tip = base*(.3 + .1*upg("tip"))*(has("cat") ? 1.2 : 1)*(s.regular ? 2 : 1)*Math.max(0, (left - .5)/.5);
-  if (s.critic) floatText(sp.x, sp.y - 120, "評論家「すばらしい！」", "#d6b3ff", .9, 360);
-  if (s.sig) floatText(sp.x, sp.y - 146, "看板メニュー！ ×1.5", "#ffb27a", .9, 420); else if (s.favHit) floatText(sp.x, sp.y - 146, `大好物の${CNAME[FAVC[s.g]]}！ ×1.2`, "#ff9ec0", .8, 420);
+  if (s.critic) floatText(sp.x, sp.y - 120, __("評論家「すばらしい！」"), "#d6b3ff", .9, 360);
+  if (s.sig) floatText(sp.x, sp.y - 146, __("看板メニュー！ ×1.5"), "#ffb27a", .9, 420); else if (s.favHit) floatText(sp.x, sp.y - 146, __t`大好物の${CNAME[FAVC[s.g]]}！ ×1.2`, "#ff9ec0", .8, 420);
   combo++; maxCombo = Math.max(maxCombo, combo);
   const bonus = base*Math.min(has("juke") ? 2 : 1, (combo-1)*.1)*(S.evg === "fire" ? 2 : 1);
   const total = Math.round((base + tip + bonus)*(resvOK ? 1.3 : 1)/10)*10;
   money += total; servedN++; if (S.mode === "endless"){ endlessStep(); claim("emon", money); }
   floatText(sp.x, sp.y - 40, `+${yen(total)}`, "#f2b54a", 1.3);
-  if (tip >= 10) floatText(sp.x, sp.y - 68, `はやい！ チップ ${yen(Math.round(tip/10)*10)}`, "#7fd17a", .8, 120);
-  if (combo >= 2) floatText(sp.x, sp.y - 94, `${combo}連続 +${yen(Math.round(bonus/10)*10)}`, "#f6ead6", .85, 240);
+  if (tip >= 10) floatText(sp.x, sp.y - 68, __t`はやい！ チップ ${yen(Math.round(tip/10)*10)}`, "#7fd17a", .8, 120);
+  if (combo >= 2) floatText(sp.x, sp.y - 94, __t`${combo}連続 +${yen(Math.round(bonus/10)*10)}`, "#f6ead6", .85, 240);
   play("pay", {gain:.7, delay:.15});
   if (combo >= 3 && combo % 3 === 0) play("bonus", {gain:.5, delay:.4});
   for (let i=0;i<14;i++) parts.push({x:sp.x, y:sp.y - 60, vx:R(-1.6,1.6), vy:R(-2.6,-.8), t0:T, life:R(600,1000), r:R(1.5,3.5), heart: i%4===0});
@@ -516,8 +516,8 @@ function payGuest(k){
 }
 function leave(k, mood){
   const s = seats[k];
-  if (mood === "timeout"){ combo = 0; missed++; const sp = lay.seatPos[k]; floatText(sp.x, sp.y - 70, s.critic ? "評論家「辛口で書いておくよ」" : "もういいよ…", "#ef6b5b", .9); play("wrong", {gain:.25, rate:.85});
-    if (S.mode === "endless"){ lives--; floatText(W/2, lay.counterY + 44, lives > 0 ? `ハート −1（のこり ${lives}）` : "ハートがなくなった…", "#ef6b5b", 1); }
+  if (mood === "timeout"){ combo = 0; missed++; const sp = lay.seatPos[k]; floatText(sp.x, sp.y - 70, s.critic ? __("評論家「辛口で書いておくよ」") : __("もういいよ…"), "#ef6b5b", .9); play("wrong", {gain:.25, rate:.85});
+    if (S.mode === "endless"){ lives--; floatText(W/2, lay.counterY + 44, lives > 0 ? __t`ハート −1（のこり ${lives}）` : __("ハートがなくなった…"), "#ef6b5b", 1); }
     hud(); }
   s.state = "leave"; s.mood = mood === "timeout" ? "angry" : mood; s.t0 = T;
 }
@@ -543,14 +543,14 @@ function coldWave(){
     if (!cand.length){ freezeT = T + 6000; return; }
     const best = Math.min(...cand.map(score)), pool = cand.filter(i => score(i) === best);
     freezeWarn = {i: pool[Math.floor(Math.random()*pool.length)], t0: T};
-    floatText(W/2, lay.counterY + 40, "寒波が来る！", "#9ed8f0", 1.1); play("ice", {gain:.35, rate:1.2});
+    floatText(W/2, lay.counterY + 40, __("寒波が来る！"), "#9ed8f0", 1.1); play("ice", {gain:.35, rate:1.2});
   }
   if (freezeWarn && T - freezeWarn.t0 >= FREEZE_WARN){
     let i = freezeWarn.i; if (busy.has(i) && T - freezeWarn.t0 < FREEZE_WARN + 4000) return; freezeWarn = null;
     const b = bottles[i]; if (!b || b.glass || b.ice || b.lock != null || b.corked || busy.has(i)) i = -1;
     if (i >= 0) gimHit(i);
     if (i >= 0 && bottles.filter(b => b.ice).length < maxIce){ bottles[i].ice = 1; bottles[i].iceT = T + ICE_MS; undoSnap = null; play("ice", {gain:.6});
-      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "凍った！", "#9ed8f0", .9);
+      floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("凍った！"), "#9ed8f0", .9);
       for (let k=0;k<12;k++) parts.push({x: lay.pos[i].x + R(-lay.sh.w*.4, lay.sh.w*.4), y: lay.pos[i].y + R(-lay.sh.H*.3, lay.sh.H*.3), vx:R(-1,1), vy:R(-1.4,-.2), t0:T, life:R(500,900), r:R(1.5,3), ice:true}); }
     freezeT = T + freezeGap();
   }
@@ -567,18 +567,18 @@ function doUndo(){
   u.b.forEach((o, i) => { const b = bottles[i]; b.units = o.units; b.corked = o.corked; if (o.corkT == null) delete b.corkT; else b.corkT = o.corkT; b.ice = o.ice; b.iceT = o.iceT || 0; b.cloth = o.cloth ? {...o.cloth} : null; if (b.ice && S.mode !== "prep" && !b.iceT) b.iceT = T + ICE_MS; waveT[i] = T; });
   if (S.mode === "prep"){ prepMoves = u.pm; bottles.forEach(b => b.units.forEach(x => { if (x.h && prepKnown.has(x.id)) x.h = false; })); }
   stock = u.stock; supplyLeft = u.supplyLeft; expSupply = u.expSupply; money = u.money; dumped = u.dumped; sel = -1; busy = new Set(); moveQ = [];
-  play("pick", {gain:.5, rate:.8}); floatText(W/2, lay.counterY + 40, S.mode === "prep" ? "ひとつ戻しました" : `ひとつ戻しました（あと${undoLeft}回）`, "#9ed8f0", .85); hud();
+  play("pick", {gain:.5, rate:.8}); floatText(W/2, lay.counterY + 40, S.mode === "prep" ? __("ひとつ戻しました") : __t`ひとつ戻しました（あと${undoLeft}回）`, "#9ed8f0", .85); hud();
 }
 function tapGlass(i){
   const b = bottles[i];
-  if (sel < 0){ if (!b.units.length){ shakeT[i] = T; floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "瓶を選んでから、ここをタップ", "#ffb3e6", .75); return; } sel = i; play("pick", {gain:.5}); return; }
+  if (sel < 0){ if (!b.units.length){ shakeT[i] = T; floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("瓶を選んでから、ここをタップ"), "#ffb3e6", .75); return; } sel = i; play("pick", {gain:.5}); return; }
   if (sel === i){ sel = -1; play("pick", {gain:.35, rate:.9}); return; }
   const a = bottles[sel]; if (!a.units.length || a.corked || a.ice || a.lock != null || a.cloth){ sel = -1; return; }
   if (b.units.length >= (S.cockLen ? S.cockLen[1] : CAP)){ shakeT[i] = T; play("bad", {gain:.3}); return; }
   // レインボーの注文がないときや、次の色と違うときは注がない（あとで流す手間をなくす）
   const st = cockState(), msg = t => { shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, t, "#ffb3e6", .8); };
-  if (!st || !st.g){ sel = -1; return msg("レインボーの注文が来たら使うグラスです"); }
-  if (st.ok && st.next != null && a.units[a.units.length-1].c !== st.next && !a.units[a.units.length-1].h){ return msg(`次は「${CNAME[st.next]}」を注ぎます`); }
+  if (!st || !st.g){ sel = -1; return msg(__("レインボーの注文が来たら使うグラスです")); }
+  if (st.ok && st.next != null && a.units[a.units.length-1].c !== st.next && !a.units[a.units.length-1].h){ return msg(__t`次は「${CNAME[st.next]}」を注ぎます`); }
   snap(); startPour(sel, i, 1); sel = -1; hud();
 }
 // 続けて注ぐ：注いでいる途中の瓶にも次の操作を受け付けて、空いたら順番に注ぐ
@@ -607,10 +607,10 @@ function tapBottle(i, fromQ){
   }
   const b = bottles[i];
   if (b.glass) return tapGlass(i);
-  if (sel >= 0 && bottles[sel] && bottles[sel].glass && sel !== i){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[sel].x, lay.pos[sel].y - lay.sh.H*.7, "グラスの中身は流しにだけ捨てられます", "#ffb3e6", .7); return; }
-  if (b.lock != null){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, `🔒${CNAME[b.lock]}を満タンにすると開く`, "#f3d27a", .75); return; }
-  if (b.ice){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, b.iceT ? `あと${Math.ceil((b.iceT - T)/1000)}秒で溶ける（満タン瓶を渡すと早まる）` : `あと${b.ice}本渡すか、少し待つと溶ける`, "#9ed8f0", .75); return; }
-  if (b.cloth){ shakeT[i] = T; play("bad", {gain:.3}); const f = b.cloth, what = f.key ? "カギが開く" : "ふきんが取れる"; floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, f.c < 0 ? `満タン瓶を${f.n}本作ると、${what}` : `${CNAME[f.c]}の満タン瓶を作ると、${what}`, "#ffd56b", .75); return; }
+  if (sel >= 0 && bottles[sel] && bottles[sel].glass && sel !== i){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[sel].x, lay.pos[sel].y - lay.sh.H*.7, __("グラスの中身は流しにだけ捨てられます"), "#ffb3e6", .7); return; }
+  if (b.lock != null){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __t`🔒${CNAME[b.lock]}を満タンにすると開く`, "#f3d27a", .75); return; }
+  if (b.ice){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, b.iceT ? __t`あと${Math.ceil((b.iceT - T)/1000)}秒で溶ける（満タン瓶を渡すと早まる）` : __t`あと${b.ice}本渡すか、少し待つと溶ける`, "#9ed8f0", .75); return; }
+  if (b.cloth){ shakeT[i] = T; play("bad", {gain:.3}); const f = b.cloth, what = f.key ? __("カギが開く") : __("ふきんが取れる"); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, f.c < 0 ? __t`満タン瓶を${f.n}本作ると、${what}` : __t`${CNAME[f.c]}の満タン瓶を作ると、${what}`, "#ffd56b", .75); return; }
   if (b.corked && S.mode === "prep"){ if (!prepStowed(b)) shakeT[i] = T; return; }
   if (b.corked){ if (sel >= 0){ shakeT[i] = T; play("bad", {gain:.3}); return; } deliver(i); return; }
   if (sel < 0){
@@ -621,8 +621,8 @@ function tapBottle(i, fromQ){
   const a = bottles[sel]; if (!a.units.length || a.corked || a.ice || a.lock != null || a.cloth){ sel = -1; return; } // 待っている間に栓・氷・カギ・ふきんが付いた瓶からは注がない
   revealTop(sel); if (!topRun(a.units)){ sel = -1; return; } // 念のため：一番上が「？」のままなら見せてから
   const c = a.units[a.units.length-1].c;
-  if (b.label != null && b.label !== c){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, `${CNAME[b.label]}専用の瓶です`, "#f3d27a", .75); return; }
-  if (b.units.length >= capOf(b) || (b.units.length && b.units[b.units.length-1].c !== c)){ shakeT[i] = T; play("bad", {gain:.3}); if (b.small && b.units.length >= capOf(b)) floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "上げ底の瓶は3杯まで", "#f3d27a", .7); return; }
+  if (b.label != null && b.label !== c){ shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __t`${CNAME[b.label]}専用の瓶です`, "#f3d27a", .75); return; }
+  if (b.units.length >= capOf(b) || (b.units.length && b.units[b.units.length-1].c !== c)){ shakeT[i] = T; play("bad", {gain:.3}); if (b.small && b.units.length >= capOf(b)) floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("上げ底の瓶は3杯まで"), "#f3d27a", .7); return; }
   snap(); startPour(sel, i, Math.min(a.drip ? 1 : topRun(a.units), capOf(b) - b.units.length)); sel = -1;
   if (S.mode === "prep"){ prepMoves++; if (prepHint) prepHint = null; } hud();
 }
@@ -639,7 +639,7 @@ function tapSink(){
 let prepKnown = new Set();
 function revealTop(i){ const u = bottles[i].units; if (u.length && u[u.length-1].h){ if (u[u.length-1].id != null) prepKnown.add(u[u.length-1].id); u[u.length-1].h = false; u[u.length-1].rev = T; play("reveal", {gain:.45, delay:.35}); } }
 function emptyIdx(){ return bottles.findIndex((b,j) => !b.glass && !b.keg && !b.units.length && !busy.has(j) && !b.corked && !b.ice && b.lock == null); }
-function unlockColor(c){ bottles.forEach((b, i) => { if (b.lock === c){ b.lock = null; b.unlockT = T; play("reveal", {gain:.6}); play("kira", {gain:.4, delay:.15}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "カギが開いた！", "#f3d27a", .9);
+function unlockColor(c){ bottles.forEach((b, i) => { if (b.lock === c){ b.lock = null; b.unlockT = T; play("reveal", {gain:.6}); play("kira", {gain:.4, delay:.15}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("カギが開いた！"), "#f3d27a", .9);
   for (let k=0;k<10;k++) parts.push({x: lay.pos[i].x, y: lay.pos[i].y, vx:R(-1.5,1.5), vy:R(-2,-.4), t0:T, life:R(500,900), r:R(1.5,3)}); } }); }
 function lockPick(){ // カギの色：今いる注文の色を優先（開けやすく）
   const need = wantedNow(); return need.length && Math.random() < .7 ? need[Math.floor(Math.random()*need.length)] : Math.floor(Math.random()*S.colors); }
@@ -652,10 +652,10 @@ function lockWave(){
     if (bottles.some(b => b.lock != null) || emptyIdx() < 0){ lockT = T + 8000; return; }
     const cand = bottles.map((b, i) => i).filter(i => { const b = bottles[i]; return !b.glass && !b.keg && !b.ice && b.lock == null && !b.corked && !busy.has(i) && sel !== i && b.units.length; });
     if (!cand.length){ lockT = T + 8000; return; }
-    lockWarn = {i: cand[Math.floor(Math.random()*cand.length)], c: lockPick(), t0: T}; floatText(W/2, lay.counterY + 40, "からくりが動き出した！", "#f3d27a", 1); play("cork", {gain:.4, rate:.7});
+    lockWarn = {i: cand[Math.floor(Math.random()*cand.length)], c: lockPick(), t0: T}; floatText(W/2, lay.counterY + 40, __("からくりが動き出した！"), "#f3d27a", 1); play("cork", {gain:.4, rate:.7});
   }
   if (lockWarn && T - lockWarn.t0 >= 3000){ const {i, c} = lockWarn; if (busy.has(i) && T - lockWarn.t0 < 7000) return; lockWarn = null; const b = bottles[i];
-    if (b && b.lock == null && !b.ice && !b.corked && !busy.has(i)){ gimHit(i); b.lock = c; b.lockT0 = T; undoSnap = null; play("cork", {gain:.7, rate:.6}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "カギがかかった", "#f3d27a", .85); }
+    if (b && b.lock == null && !b.ice && !b.corked && !busy.has(i)){ gimHit(i); b.lock = c; b.lockT0 = T; undoSnap = null; play("cork", {gain:.7, rate:.6}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("カギがかかった"), "#f3d27a", .85); }
     lockT = T + 34000; }
 }
 const glassIdx = () => bottles.findIndex(b => b.glass);
@@ -679,24 +679,24 @@ function checkCocktail(gi){
     const k = seats.indexOf(st.g); st.g.res = [true]; undoSnap = null;
     flights.push({cock: st.u.slice(), k, j: 0, from: {x: lay.pos[gi].x, y: lay.pos[gi].y}, t0: T + 200, dur: 560});
     bottles[gi].units = []; waveT[gi] = T; play("kira", {gain:.6}); play("cork", {gain:.5, delay:.1});
-    floatText(lay.pos[gi].x, lay.pos[gi].y - lay.sh.H*.7, "レインボー完成！", "#ffb3e6", 1);
+    floatText(lay.pos[gi].x, lay.pos[gi].y - lay.sh.H*.7, __("レインボー完成！"), "#ffb3e6", 1);
   }
 }
 // 氷：ふつうのステージは瓶ごとの時間（ICE_MS）で溶ける。満タン瓶を渡すと3秒早まる。仕込みは数字が減っていく
 const ICE_MS = 12000, ICE_CUT = 4000;
 function iceMelt(){ bottles.forEach((b, i) => { if (b.ice && b.iceT && T >= b.iceT){ b.ice = 0; b.iceT = 0; meltFx(i); } }); }
-function meltFx(i){ bottles[i].meltT = T; play("reveal", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "溶けた！", "#9ed8f0", .85);
+function meltFx(i){ bottles[i].meltT = T; play("reveal", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("溶けた！"), "#9ed8f0", .85);
   for (let k=0;k<12;k++) parts.push({x: lay.pos[i].x + R(-lay.sh.w*.4, lay.sh.w*.4), y: lay.pos[i].y + R(-lay.sh.H*.3, lay.sh.H*.3), vx:R(-1.2,1.2), vy:R(-1.8,-.3), t0:T, life:R(500,900), r:R(1.5,3), ice:true}); }
 function thaw(){ if (S.mode !== "prep"){ bottles.forEach(b => { if (b.ice && b.iceT) b.iceT -= ICE_CUT; }); return; } thawPrep(); }
-function thawPrep(){ bottles.forEach((b,i) => { if (b.ice){ b.ice--; if (!b.ice){ b.meltT = T; play("reveal", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, "溶けた！", "#9ed8f0", .85);
+function thawPrep(){ bottles.forEach((b,i) => { if (b.ice){ b.ice--; if (!b.ice){ b.meltT = T; play("reveal", {gain:.5}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, __("溶けた！"), "#9ed8f0", .85);
   for (let k=0;k<12;k++) parts.push({x: lay.pos[i].x + R(-lay.sh.w*.4, lay.sh.w*.4), y: lay.pos[i].y + R(-lay.sh.H*.3, lay.sh.H*.3), vx:R(-1.2,1.2), vy:R(-1.8,-.3), t0:T, life:R(500,900), r:R(1.5,3), ice:true}); } } }); }
 function tapSupply(){
   if (!running) return; audio();
-  if (supplyLeft <= 0){ shakeT.supply = T; play("bad", {gain:.3}); floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, "今日の仕入れはおしまい", "#ef6b5b", .75); return; }
+  if (supplyLeft <= 0){ shakeT.supply = T; play("bad", {gain:.3}); floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, __("今日の仕入れはおしまい"), "#ef6b5b", .75); return; }
   const i = emptyIdx();
-  if (i < 0){ shakeT.supply = T; play("bad", {gain:.3}); floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, "空き瓶がありません", "#ef6b5b", .75); return; }
+  if (i < 0){ shakeT.supply = T; play("bad", {gain:.3}); floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, __("空き瓶がありません"), "#ef6b5b", .75); return; }
   sel = -1; snap();
-  supplyLeft--; expSupply += SUPPLY_COST; floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, `仕入れ代 −${yen(SUPPLY_COST)}`, "#bba895", .7);
+  supplyLeft--; expSupply += SUPPLY_COST; floatText(lay.supply.x, lay.supply.y - lay.sh.H*.7, __t`仕入れ代 −${yen(SUPPLY_COST)}`, "#bba895", .7);
   bottles[i].units = stock.shift().map((c,j) => ({c, h: !!S.hide && j < CAP-1})); stock.push(stockUnits()); stockT = T;
   bottles[i].refillT = T; waveT[i] = T; evOnSupply(i);
   if (!bottles[i].corked && isFull(bottles[i])) setTimeout(() => { if (bottles[i] && !bottles[i].corked && isFull(bottles[i])) cork(i); }, 520); /* 仕入れた瓶が最初から1色で満タンなら、そのまま栓をする */
@@ -716,9 +716,9 @@ function deliver(i){
     if (stored.length >= storeCap){
       const cost = rackCost();
       if (storeCap < storeMax() && save.wallet >= cost){ askRack(i); return; }
-      shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, storeCap < storeMax() ? "保管棚がいっぱい（財布が足りません）" : "保管棚がいっぱい", "#ef6b5b", .75); return; }
+      shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, storeCap < storeMax() ? __("保管棚がいっぱい（財布が足りません）") : __("保管棚がいっぱい"), "#ef6b5b", .75); return; }
     stored.push(c); storeT = T; takeOut(b);
-    floatText(lay.rack.x, lay.rack.y - lay.sh.H*.55, "保管", "#bba895", .75); play("pick", {gain:.5, rate:.9}); return;
+    floatText(lay.rack.x, lay.rack.y - lay.sh.H*.55, __("保管"), "#bba895", .75); play("pick", {gain:.5, rate:.9}); return;
   }
   seats[tg.k].res[tg.j] = true;
   flights.push({c, k: tg.k, j: tg.j, keg: !!b.keg, from: {x: lay.pos[i].x, y: lay.pos[i].y}, t0: T, dur: 520});
@@ -734,8 +734,8 @@ function rackSlot(k){ const r = lay.rack, cw = Math.min(lay.slot*.3, lay.slot*.9
 function askRack(i){
   pendingStore = i; paused = true; sel = -1;
   const cost = rackCost();
-  $("rackP").textContent = `財布から ${yen(cost)} で、このステージの保管棚を1つ増やします（財布 ${yen(save.wallet)}）。`;
-  $("rackBuy").textContent = `${yen(cost)} で増やす`;
+  $("rackP").textContent = __t`財布から ${yen(cost)} で、このステージの保管棚を1つ増やします（財布 ${yen(save.wallet)}）。`;
+  $("rackBuy").textContent = __t`${yen(cost)} で増やす`;
   $("rackAsk").classList.remove("hidden"); play("pick", {gain:.4});
 }
 function closeRack(buy){
@@ -743,7 +743,7 @@ function closeRack(buy){
   if (buy){
     const cost = rackCost();
     if (save.wallet >= cost){ save.wallet -= cost; persist(); storeCap++; play("pay", {gain:.6});
-      floatText(lay.rack.x, lay.rack.y - lay.sh.H*.75, `保管棚を追加（−${yen(cost)}）`, "#f2b54a", .8); hud(); }
+      floatText(lay.rack.x, lay.rack.y - lay.sh.H*.75, __t`保管棚を追加（−${yen(cost)}）`, "#f2b54a", .8); hud(); }
   }
   paused = false; lastTs = 0;
   const i = pendingStore; pendingStore = -1;
@@ -753,7 +753,7 @@ function tapRack(x){ undoSnap = null;
   if (!running || !stored.length) return; audio();
   let k = 0, bd = 1e9; stored.forEach((_, j) => { const d = Math.abs(rackSlot(j).x - x); if (d < bd){ bd = d; k = j; } });
   const c = stored[k], tg = findTarget(c);
-  if (!tg){ play("bad", {gain:.3}); floatText(lay.rack.x, lay.rack.y - lay.sh.H*.55, `${CNAME[c]}の注文はまだ`, "#bba895", .75); return; }
+  if (!tg){ play("bad", {gain:.3}); floatText(lay.rack.x, lay.rack.y - lay.sh.H*.55, __t`${CNAME[c]}の注文はまだ`, "#bba895", .75); return; }
   sel = -1; seats[tg.k].res[tg.j] = true; const p = rackSlot(k);
   flights.push({c, k: tg.k, j: tg.j, from: {x: p.x, y: p.y}, t0: T, dur: 520}); stored.splice(k, 1);
   bottlesOut++; thaw(); play("pick", {gain:.5, rate:1.2});
@@ -773,13 +773,13 @@ function autoDeliver(){
 }
 function buyBottle(){
   if (S.mode === "prep"){ if (!running || bought >= 1 || pours.length) return; audio(); bought = 1; prepHelp = Math.min(2, prepHelp + 1); undoSnap = null; undoStack = [];
-    bottles.push({units: [], spare: true}); lift.push(0); layout(); play("pay", {gain:.5}); floatText(W/2, lay.counterY + 40, "空き瓶を1本追加", "#f2b54a", .85); hud(); return; }
+    bottles.push({units: [], spare: true}); lift.push(0); layout(); play("pay", {gain:.5}); floatText(W/2, lay.counterY + 40, __("空き瓶を1本追加"), "#f2b54a", .85); hud(); return; }
   if (!running || bought >= BUY_COST.length) return; audio();
   const cost = BUY_COST[bought];
   if (save.wallet < cost){ play("bad", {gain:.3}); return; }
   save.wallet -= cost; persist(); bought++; undoSnap = null;
   bottles.push({units: [], spare:true}); lift.push(0); layout();
-  play("pay", {gain:.6}); floatText(W/2, lay.counterY + 40, `空き瓶を追加（財布 −${yen(cost)}）`, "#f2b54a", .85); hud();
+  play("pay", {gain:.6}); floatText(W/2, lay.counterY + 40, __t`空き瓶を追加（財布 −${yen(cost)}）`, "#f2b54a", .85); hud();
 }
 function landFlight(f){
   const s = seats[f.k];
@@ -825,34 +825,34 @@ function prepProgress(){
 }
 function hud(){
   if (S.mode === "prep"){
-    $("lvlV").textContent = S.daily ? "今日" : S.pid.slice(1); $("moneyV").textContent = `${prepMoves}手`; $("moneyG").textContent = `目安${S.par}手・★3は${prepLine3()}手まで` + (prepHelp ? `・★最大${prepStarCap()}` : ""); $("leftV").textContent = "★" + prepStars(); $("leftL").textContent = "いまの★";
+    $("lvlV").textContent = S.daily ? __("今日") : S.pid.slice(1); $("moneyV").textContent = __t`${prepMoves}手`; $("moneyG").textContent = __t`目安${S.par}手・★3は${prepLine3()}手まで` + (prepHelp ? __t`・★最大${prepStarCap()}` : ""); $("leftV").textContent = "★" + prepStars(); $("leftL").textContent = __("いまの★");
     // ゲージは完成までの進み具合（色ごとに、瓶の底からそろっている数）。色はいまの★（3=緑・2=黄・1=赤）
     const st = prepStars();
     $("moneyBar").style.width = (prepProgress()*100) + "%"; $("moneyBar").style.background = st >= 3 ? "var(--good)" : st === 2 ? "var(--amber)" : "#ef6b5b";
     $("m1").style.left = "-10%"; $("m2").style.left = "-10%"; $("m3").style.left = "-10%";
-    $("sandBtn").classList.remove("hidden"); $("sandBtn").disabled = false; $("sandBtn").textContent = "💡 ヒント";
-    $("undoBtn").disabled = !(undoSnap || undoStack.length); $("undoBtn").textContent = "↶ 戻す";
-    $("buyBtn").disabled = bought >= 1; $("buyBtn").innerHTML = bought >= 1 ? "空き瓶の追加は1回まで" : "空き瓶 +1（★−1）";
+    $("sandBtn").classList.remove("hidden"); $("sandBtn").disabled = false; $("sandBtn").textContent = __("💡 ヒント");
+    $("undoBtn").disabled = !(undoSnap || undoStack.length); $("undoBtn").textContent = __("↶ 戻す");
+    $("buyBtn").disabled = bought >= 1; $("buyBtn").innerHTML = bought >= 1 ? __("空き瓶の追加は1回まで") : __("空き瓶 +1（★−1）");
     return;
   }
-  $("sandBtn").textContent = "⏳ 全員 +10秒";
-  $("lvlV").textContent = S.mode === "endless" ? `∞ Lv${elvl}` : S.mode === "daily" ? "日替わり" : S.id;
+  $("sandBtn").textContent = __("⏳ 全員 +10秒");
+  $("lvlV").textContent = S.mode === "endless" ? `∞ Lv${elvl}` : S.mode === "daily" ? __("日替わり") : S.id;
   $("sandBtn").classList.toggle("hidden", !has("sand")); $("sandBtn").disabled = sandUsed;
-  $("undoBtn").disabled = !undoSnap || undoLeft <= 0; $("undoBtn").textContent = `↶ 戻す ${undoLeft}`;
+  $("undoBtn").disabled = !undoSnap || undoLeft <= 0; $("undoBtn").textContent = __t`↶ 戻す ${undoLeft}`;
   const bc = BUY_COST[bought];
   $("buyBtn").disabled = bought >= BUY_COST.length || save.wallet < (bc||1e9);
-  $("buyBtn").innerHTML = bought >= BUY_COST.length ? "空き瓶の追加はここまで" : `空き瓶 +1 <b>財布から ${yen(bc)}</b>` + (save.wallet < bc ? "（足りません）" : "");
+  $("buyBtn").innerHTML = bought >= BUY_COST.length ? __("空き瓶の追加はここまで") : __t`空き瓶 +1 <b>財布から ${yen(bc)}</b>` + (save.wallet < bc ? __("（足りません）") : "");
   $("moneyV").textContent = yen(money);
   if (S.mode === "endless"){
     const best = save.endless.best || 0, max = Math.max(3000, best*1.15, money*1.05);
-    $("moneyG").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 3 - lives)) + (best ? ` ベスト ${yen(best)}` : "") + (combo >= 2 ? `・${combo}連続` : "");
+    $("moneyG").textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 3 - lives)) + (best ? __t` ベスト ${yen(best)}` : "") + (combo >= 2 ? __t`・${combo}連続` : "");
     $("moneyBar").style.width = Math.min(100, money/max*100) + "%"; $("moneyBar").style.background = best && money > best ? "var(--good)" : "var(--amber)";
     $("m1").style.left = (best ? best/max*100 : -10) + "%"; $("m2").style.left = "-10%"; $("m3").style.left = "-10%";
-    $("leftV").textContent = servedN; $("leftL").textContent = "人目";
+    $("leftV").textContent = servedN; $("leftL").textContent = __("人目");
     return;
   }
-  $("leftL").textContent = "人まち";
-  $("moneyG").textContent = `目標${yen(S.goal)}` + (money >= S.goal ? "✓" : "") + `・経費${yen(expSupply + rentOf(S))}` + (combo >= 2 ? `・${combo}連続` : "");
+  $("leftL").textContent = __("人まち");
+  $("moneyG").textContent = __t`目標${yen(S.goal)}` + (money >= S.goal ? "✓" : "") + __t`・経費${yen(expSupply + rentOf(S))}` + (combo >= 2 ? __t`・${combo}連続` : "");
   const max = S.goal*2.2;
   $("moneyBar").style.width = Math.min(100, money/max*100) + "%";
   $("moneyBar").style.background = money >= S.goal ? "var(--good)" : "var(--amber)";
@@ -897,12 +897,12 @@ function frame(ts){
     // 「？」から見えた色の印は、見え始めの動きが終わったら消す（残ると模様が消えたり、同じ色が別の層に分かれて見える）
     for (const b of bottles) for (const u of b.units) if (u.rev != null && T - u.rev > 400) delete u.rev;
     if (S.dark && T >= darkT + DARK_LEN){ darkT = T + 26000; }
-    if (S.dark && darkSoon() && !S._dw){ S._dw = 1; floatText(W/2, lay.counterY + 40, "停電しそう…", "#9eb8f0", 1); }
+    if (S.dark && darkSoon() && !S._dw){ S._dw = 1; floatText(W/2, lay.counterY + 40, __("停電しそう…"), "#9eb8f0", 1); }
     if (S.dark && darkNow() && S._dw === 1){ S._dw = 2; play("wrong", {gain:.2, rate:.6}); }
     if (S.dark && !darkNow() && !darkSoon() && S._dw === 2){ S._dw = 0; play("reveal", {gain:.4}); }
     autoDeliver();
     updateSeats();
-    if (happyNow() !== hhOn){ hhOn = !hhOn; if (hhOn){ play("bonus", {gain:.6}); floatText(W/2, lay.counterY - 30, "ハッピーアワー！ 代金1.5倍", "#ffd56b", 1.3); } }
+    if (happyNow() !== hhOn){ hhOn = !hhOn; if (hhOn){ play("bonus", {gain:.6}); floatText(W/2, lay.counterY - 30, __("ハッピーアワー！ 代金1.5倍"), "#ffd56b", 1.3); } }
     if (window.__bot) bot();
   }
   if (running) tutTick();
@@ -993,17 +993,17 @@ function bubbleSprite(s, bw, bh, cell, n){
     const bx = 12, by = 14, px = bx + bw/2;
     c.fillStyle = "#f6ead6"; rr(c, bx, by, bw, bh, 14); c.fill();
     if (s.rush){ c.strokeStyle = "#d9473a"; c.lineWidth = 3; rr(c, bx, by, bw, bh, 14); c.stroke();
-    c.fillStyle = "#d9473a"; rr(c, bx + bw - 34, by - 9, 36, 18, 9); c.fill(); c.fillStyle = "#fff"; c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("急ぎ", bx + bw - 16, by); }
+    c.fillStyle = "#d9473a"; rr(c, bx + bw - 34, by - 9, 36, 18, 9); c.fill(); c.fillStyle = "#fff"; c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(__("急ぎ"), bx + bw - 16, by); }
     const tag = (txt, col, fg) => { c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; const tw = c.measureText(txt).width + 14; c.strokeStyle = col; c.lineWidth = 3; rr(c, bx, by, bw, bh, 14); c.stroke();
     c.fillStyle = col; rr(c, bx + bw - tw + 2, by - 9, tw, 18, 9); c.fill(); c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, bx + bw - tw/2 + 2, by); };
-    if (s.critic) tag("評論家", "#8e5cc4", "#fff");
-    if (s.cock) tag("レインボー", "#d6418f", "#fff");
-    if (s.regular) tag("常連さん", "#3f8f4a", "#fff");
-    if (s.sig) tag("看板メニュー", "#b5562a", "#fff");
+    if (s.critic) tag(__("評論家"), "#8e5cc4", "#fff");
+    if (s.cock) tag(__("レインボー"), "#d6418f", "#fff");
+    if (s.regular) tag(__("常連さん"), "#3f8f4a", "#fff");
+    if (s.sig) tag(__("看板メニュー"), "#b5562a", "#fff");
     if (s.favHit && !s.sig){ c.fillStyle = "#ef6b8a"; c.beginPath(); c.arc(bx + 8, by, 10, 0, 7); c.fill(); c.fillStyle = "#fff"; heart(c, bx + 8, by + 1, 5); }
-    if (s.pair) tag("ペア", "#ef6b8a", "#fff");
+    if (s.pair) tag(__("ペア"), "#ef6b8a", "#fff");
     if (s.vip){ c.strokeStyle = "#e0a020"; c.lineWidth = 3; rr(c, bx, by, bw, bh, 14); c.stroke();
-    c.fillStyle = "#e0a020"; rr(c, bx + bw - 40, by - 9, 42, 18, 9); c.fill(); c.fillStyle = "#2a1a0c"; c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("団体", bx + bw - 19, by); }
+    c.fillStyle = "#e0a020"; rr(c, bx + bw - 40, by - 9, 42, 18, 9); c.fill(); c.fillStyle = "#2a1a0c"; c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(__("団体"), bx + bw - 19, by); }
     c.fillStyle = "#f6ead6";
     c.beginPath(); c.moveTo(px - 7, by + bh - 1); c.lineTo(px, by + bh + 8); c.lineTo(px + 7, by + bh - 1); c.fill();
     if (s.cock) drawCock(c, px, by + bh - 13, bh*.6, s.cock, false, .58);

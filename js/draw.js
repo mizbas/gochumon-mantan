@@ -152,18 +152,18 @@ const GUESTS = [
   {fur:"#5f6b7a", ear:"cat",    cheek:"#c9a3b0", wear:"#5b3f6e"},
   {fur:"#c7c2b8", ear:"dog",    cheek:"#e7b0a0", wear:"#7a5a2a"},
   {fur:"#3b3533", ear:"bear",   cheek:"#a97a6a", wear:"#3a3a3a"},
-  {fur:"#e8873a", ear:"fox",     cheek:"#f3b8a0", wear:"#4a5a7a", name:"きつね"},
-  {fur:"#f4f1ea", ear:"panda",   cheek:"#f4b3c2", wear:"#2f6b4a", name:"パンダ"},
-  {fur:"#2c3440", ear:"penguin", cheek:"#f4b3c2", wear:"#3a6ee8", name:"ペンギン"},
-  {fur:"#e6b98a", ear:"hamster", cheek:"#f39aa8", wear:"#c9553f", name:"ハムスター"},
-  {fur:"#6fbf5a", ear:"frog",    cheek:"#f4b3c2", wear:"#e0a020", name:"かえる"},
-  {fur:"#f0a53a", ear:"tiger",   cheek:"#f3b8a0", wear:"#2a2a2a", name:"とら"},
-  {fur:"#f6eedd", ear:"sheep",   cheek:"#f4b3c2", wear:"#7a5aa0", name:"ひつじ"},
-  {fur:"#e9b44a", ear:"lion",    cheek:"#f3b8a0", wear:"#8a2f2a", name:"ライオン"},
+  {fur:"#e8873a", ear:"fox",     cheek:"#f3b8a0", wear:"#4a5a7a", name:__("きつね")},
+  {fur:"#f4f1ea", ear:"panda",   cheek:"#f4b3c2", wear:"#2f6b4a", name:__("パンダ")},
+  {fur:"#2c3440", ear:"penguin", cheek:"#f4b3c2", wear:"#3a6ee8", name:__("ペンギン")},
+  {fur:"#e6b98a", ear:"hamster", cheek:"#f39aa8", wear:"#c9553f", name:__("ハムスター")},
+  {fur:"#6fbf5a", ear:"frog",    cheek:"#f4b3c2", wear:"#e0a020", name:__("かえる")},
+  {fur:"#f0a53a", ear:"tiger",   cheek:"#f3b8a0", wear:"#2a2a2a", name:__("とら")},
+  {fur:"#f6eedd", ear:"sheep",   cheek:"#f4b3c2", wear:"#7a5aa0", name:__("ひつじ")},
+  {fur:"#e9b44a", ear:"lion",    cheek:"#f3b8a0", wear:"#8a2f2a", name:__("ライオン")},
 ];
 // それぞれの動物の好きな色（COLORS の番号）。注文に入っていると代金1.2倍
 const FAVC = [0, 1, 4, 2, 3, 5, 6, 3, 7, 1, 3, 6, 4, 1];
-const GNAME = ["ねこ","くま","うさぎ","ねこ（グレー）","いぬ","くろくま"].concat(GUESTS.slice(6).map(g => g.name));
+const GNAME = [__("ねこ"),__("くま"),__("うさぎ"),__("ねこ（グレー）"),__("いぬ"),__("くろくま")].concat(GUESTS.slice(6).map(g => g.name));
 function drawGuest(c, g, x, y, s, mood, t, noWear, wearCol){
   const G = typeof g === "object" ? g : GUESTS[g];  // イベントのキャラクターは見た目を直接わたす
   c.save(); c.translate(x, y);
