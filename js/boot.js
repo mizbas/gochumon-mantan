@@ -39,7 +39,11 @@ function bot(){
   }
 }
 
-showMap();
+// CrazyGames版：はじめての人はマップや説明カードを通さず、いきなり1-1が始まる（チュートリアルで遊びながら覚える）
+// 音はブラウザの決まりで、最初に画面に触れたときに鳴りはじめる（audio.js の pointerdown）
+if (CG && !save.tutDone && !((save.stars["1-1"] || 0) > 0)){
+  showIntro(0); $("intro").classList.add("hidden"); $("play").classList.remove("hidden"); startStage(0);
+} else showMap();
 /* ---------- 新しい版への切り替え ---------- */
 // 開いたときと、裏から戻ってきたときに新しい版がないか確かめる（約2KB）。
 // 新しい版が届いたら、マップ画面ならすぐ、遊んでいる最中なら閉店してマップに戻ったときに読み込み直す。
