@@ -63,7 +63,7 @@ function shareText(kind){
   if (kind === "daily" || (!kind && c.dk)) lines.push(`今日の日替わり ${c.dk ? yen(c.db) + " " + "★".repeat(c.ds) : "まだ"}`);
   if (kind === "pd" || (!kind && c.qk)) lines.push(`今日の仕込み ${c.qk ? c.qm + "手 " + "★".repeat(c.qs) : "まだ"}`);
   if (kind === "endless" || !kind) lines.push(`エンドレス ベスト ${yen(c.eb)}（レベル${c.el}）`);
-  lines.push("", "↓ このメッセージをゲームの「友達と比べる」に貼ると、記録を並べて比べられます", cardCode(c), "https://mizbas.github.io/gochumon-mantan/");
+  lines.push("", "↓ このメッセージをゲームの「友達と比べる」に貼ると、記録を並べて比べられます", cardCode(c));
   return lines.join("\n");
 }
 // スマホなら共有メニュー（LINEなど）、それ以外はコピー
@@ -113,11 +113,11 @@ $("friendBtn").onclick = openFriends;
 /* ---------- お客さん図鑑 ---------- */
 const ZOO_TXT = [
   "夜ふかしが得意。いつも同じ席に座りたがる", "大きな体で、注文はいつもゆっくり考える", "耳がいいので、栓の音で満タンに気づく",
-  "雨の日によく来る、しずかなお客さん", "人なつっこくて、ほかのお客さんともすぐ仲よし", "見た目はこわいが、甘いお酒が大好き",
-  "いたずら好き。たまに注文をころっと変えたくなる", "竹の色のお酒をいつか飲んでみたいらしい", "寒いところから来た。氷の入った瓶が好き",
+  "雨の日によく来る、しずかなお客さん", "人なつっこくて、ほかのお客さんともすぐ仲よし", "見た目はこわいが、甘いジュースが大好き",
+  "いたずら好き。たまに注文をころっと変えたくなる", "竹の色のお茶をいつか飲んでみたいらしい", "寒いところから来た。氷の入った瓶が好き",
   "ほっぺに何か入っている。ナッツのおつまみが目当て", "雨上がりが大好き。歌がちょっとうるさい", "しましまの服が自慢。たくさん飲む",
   "もこもこで眠そう。数を数えるとすぐ寝てしまう", "お店の王様のつもりでいる。チップは気前がいい"];
-const ZOO_TYPES = [["regular", "常連さん"], ["critic", "評論家"], ["rush", "急ぎ"], ["vip", "団体さん"], ["cock", "カクテル"]];
+const ZOO_TYPES = [["regular", "常連さん"], ["critic", "評論家"], ["rush", "急ぎ"], ["vip", "団体さん"], ["cock", "レインボー"]];
 function zooRec(g){ const z = save.zoo || (save.zoo = {}); return z[g] || (z[g] = {n: 0, ok: 0, ty: {}}); }
 function zooSeen(s){ if (!s || s.g == null) return; zooRec(s.g).n++; }
 function zooServed(s){ if (!s || s.g == null) return; const r = zooRec(s.g); r.ok++; ZOO_TYPES.forEach(([t]) => { if (s[t]) r.ty[t] = (r.ty[t] || 0) + 1; }); }
@@ -177,7 +177,7 @@ function weekText(){
   const w = weekData(), lines = [`${pShop()}（店主 ${pName()}）の1週間`, `ご注文は満タンで　${w[0].md}〜${w[6].md}`, ""];
   w.forEach(x => lines.push(`${x.md}(${x.wd}) 日替わり ${x.d ? yen(x.d.best) + " " + "★".repeat(x.d.st) : "—"}　仕込み ${x.q && x.q.m ? x.q.m + "手" : "—"}`));
   const dn = w.filter(x => x.d && x.d.st >= 1).length, qn = w.filter(x => x.q && x.q.m).length;
-  lines.push("", `日替わり達成 ${dn}日・今日の仕込み ${qn}日`, "", "↓ ゲームの「友達と比べる」に貼ると、今日の記録を比べられます", cardCode(myCard()), "https://mizbas.github.io/gochumon-mantan/");
+  lines.push("", `日替わり達成 ${dn}日・今日の仕込み ${qn}日`, "", "↓ ゲームの「友達と比べる」に貼ると、今日の記録を比べられます", cardCode(myCard()));
   return lines.join("\n");
 }
 $("frWeekShare").onclick = () => { const b = $("frWeekShare"), t = weekText(), label = b.textContent;

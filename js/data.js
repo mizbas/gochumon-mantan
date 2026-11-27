@@ -1,5 +1,7 @@
 // ご注文は満タンで：ゲームのデータ（色・ワールド・ステージ・ショップの品・ほうびなど）
 "use strict";
+// CrazyGames版：季節イベント・オフライン用のしくみ・外部URLを使わない
+const CG = true;
 const $ = id => document.getElementById(id);
 const COLORS = ["#e63946","#f6c945","#3a6ee8","#2fae74","#f06aa8","#9b5de5","#f4842d","#3cc6e4"];
 const CNAME  = ["赤","黄","青","緑","桃","紫","橙","水"];
@@ -7,15 +9,15 @@ const CAP = 4;
 
 /* ステージ表：色数・注文の本数・席・お客さんの人数・待てる時間(秒)・棚の瓶・空き瓶・目標・？の色・急ぎの客の割合 */
 const WORLDS = [
-  {w:1, name:"夜のバー",       note:""},
+  {w:1, name:"夜のソーダスタンド", note:""},
   {w:2, name:"昼下がりのカフェ", note:"瓶の下のほうの色が「？」で隠れています。上の色を注ぎ出すと見えます。"},
   {w:3, name:"夏祭りの屋台",   note:"「急ぎ」のお客さんが来ます。待てる時間は短いけれど、代金は1.4倍。"},
   {w:4, name:"雪山のロッジ",   note:"ときどき<b>寒波</b>が来て、瓶が1本凍ります。凍った瓶は注ぐことも注がれることもできません（3秒前に「寒波が来る！」と出るので、中身を注ぎ出して逃がすこともできます）。12秒で溶けます（氷の数字は残りの秒数）。満タン瓶を渡すたびに4秒早まります。"},
-  {w:6, name:"ホテルのカクテルバー", note:"棚の端に<b>カクテルグラス</b>があります。カクテルの注文（ピンクの「カクテル」札のお客さん）が来たら、グラスに<b>下から順に1杯ずつ</b>注いで重ねます。注げるのはグラスの下に出る「次：〇〇」の色だけです。注文どおりに重ねると自動でお出しして、高い代金がもらえます。注文が来るまでグラスは使えません。"},
-  {w:7, name:"屋上のビアガーデン", note:"棚に<b>ビール樽</b>があります。樽には<b>8杯（瓶2本分）</b>入り、1色で満タンにすると栓がされて、その色の注文を<b>2人分</b>出せます。樽から出すと<b>樽出しボーナス</b>（代金1.3倍）。どの色をためるか見きわめよう。"},
-  {w:8, name:"からくり時計のバー", note:"<b>カギのかかった瓶</b>があります。カギと同じ色の瓶を満タンにすると開きます（30秒たっても開きます）。ときどき別の瓶にもカギがかかります（3秒前に予告）。開くまでは注ぐことも注がれることもできません。"},
+  {w:6, name:"ホテルのラウンジ", note:"棚の端に<b>レインボーグラス</b>があります。レインボードリンクの注文（ピンクの「レインボー」札のお客さん）が来たら、グラスに<b>下から順に1杯ずつ</b>注いで重ねます。注げるのはグラスの下に出る「次：〇〇」の色だけです。注文どおりに重ねると自動でお出しして、高い代金がもらえます。注文が来るまでグラスは使えません。"},
+  {w:7, name:"屋上のジュースガーデン", note:"棚に<b>ドリンクジャグ</b>があります。ジャグには<b>8杯（瓶2本分）</b>入り、1色で満タンにすると栓がされて、その色の注文を<b>2人分</b>出せます。ジャグから出すと<b>ジャグ出しボーナス</b>（代金1.3倍）。どの色をためるか見きわめよう。"},
+  {w:8, name:"からくり時計の喫茶店", note:"<b>カギのかかった瓶</b>があります。カギと同じ色の瓶を満タンにすると開きます（30秒たっても開きます）。ときどき別の瓶にもカギがかかります（3秒前に予告）。開くまでは注ぐことも注がれることもできません。"},
   {w:9, name:"月夜の灯台カフェ", note:"ときどき<b>停電</b>します。暗い間は瓶の色が見えません。<b>灯台の光</b>が当たった瓶だけ色が見えます。停電の前に色を覚えておこう。後半はこれまでのお店のしかけが勢ぞろいします。"},
-  {w:5, name:"港町の酒場",     note:"仕入れは回数に限りがあります（残り回数は仕入れ台に表示）。「団体さん」は2色を2本ずつ、満タン瓶4本の大口注文で、待てる時間は長く、代金は2倍。"},
+  {w:5, name:"港町のパーラー", note:"仕入れは回数に限りがあります（残り回数は仕入れ台に表示）。「団体さん」は2色を2本ずつ、満タン瓶4本の大口注文で、待てる時間は長く、代金は2倍。"},
 ];
 WORLDS.sort((a, b) => a.w - b.w);
 const STAGES = [
@@ -103,7 +105,7 @@ const rentOf = st => st.mode === "endless" ? 300 : Math.round(st.goal*.15/50)*50
 let expSupply = 0;
 const UPG = [
   {id:"pat",    name:"くつろげる椅子",   desc:"お客さんの待てる時間 +12%。椅子がどんどん豪華に",        max:6, cost:[400, 1000, 2000, 4000, 7000, 12000]},
-  {id:"price",  name:"上等なお酒",       desc:"1本あたりの値段 +10%。壁の棚に高いお酒が並ぶ",              max:8, cost:[500, 1200, 2500, 4500, 8000, 14000, 22000, 35000]},
+  {id:"price",  name:"上等なシロップ",   desc:"1本あたりの値段 +10%。壁の棚に高いシロップが並ぶ",              max:8, cost:[500, 1200, 2500, 4500, 8000, 14000, 22000, 35000]},
   {id:"tip",    name:"笑顔の接客",       desc:"早く出したときのチップ +10%。カウンターに花が増える",       max:5, cost:[400, 1000, 2500, 5000, 9000]},
   {id:"refill", name:"仕入れの目利き",   desc:"仕入れる瓶に入っている色の種類が少なくなる", max:2, cost:[700, 2000]},
 ];
@@ -127,12 +129,12 @@ const SPECIAL = [
   {id:"branch", ic:"🏪", name:"二号店の看板",   desc:"毎回の売上の10%が「評判ボーナス」として財布に入る",  cost:300000, rank:16},
 ];
 const ROOMS = [
-  {id:"walnut", name:"木のバー",         cost:0,    wall:["#5a3a24","#2a1b12","#140e0b"], counter:"#6a4129", ctop:"#8a5a3a", under:"#24170f", shelf:"#5b3c27", stop:"#7a5436", chair:"rgba(0,0,0,.25)"},
+  {id:"walnut", name:"木のカウンター",         cost:0,    wall:["#5a3a24","#2a1b12","#140e0b"], counter:"#6a4129", ctop:"#8a5a3a", under:"#24170f", shelf:"#5b3c27", stop:"#7a5436", chair:"rgba(0,0,0,.25)"},
   {id:"marble", name:"大理石のラウンジ", cost:2000, wall:["#6b6a72","#34333a","#1a1a1f"], counter:"#d9d4cc", ctop:"#f4f1ea", under:"#26252b", shelf:"#8d8a86", stop:"#bdb8b0", chair:"rgba(0,0,0,.3)"},
   {id:"neon",   name:"ネオンの夜",       cost:3500, wall:["#5b2a7a","#22123a","#0d0818"], counter:"#2a2140", ctop:"#e94fd0", under:"#120b1f", shelf:"#3a2f5c", stop:"#4fd8e9", chair:"rgba(233,79,208,.18)"},
-  {id:"wafu",   name:"和の酒場",         cost:5000, wall:["#6b4a2a","#3a2a1a","#1a120b"], counter:"#c49a5c", ctop:"#e2c08a", under:"#2a1d12", shelf:"#8a6a3e", stop:"#b08a52", chair:"rgba(30,60,40,.35)"},
-  {id:"palace", name:"宮殿のバー",       cost:300000, rank:17, wall:["#8a2a3a","#4a1020","#1e050c"], counter:"#c9a03a", ctop:"#f3d77a", under:"#2a0a12", shelf:"#9a7a2a", stop:"#f3d77a", chair:"rgba(243,215,122,.18)"},
-  {id:"space",  name:"宇宙のバー",       cost:500000, rank:20, wall:["#24305e","#0e1430","#04060f"], counter:"#3a4670", ctop:"#8fd3f4", under:"#0a0e20", shelf:"#2a3560", stop:"#8fd3f4", chair:"rgba(143,211,244,.15)"},
+  {id:"wafu",   name:"和の茶屋",         cost:5000, wall:["#6b4a2a","#3a2a1a","#1a120b"], counter:"#c49a5c", ctop:"#e2c08a", under:"#2a1d12", shelf:"#8a6a3e", stop:"#b08a52", chair:"rgba(30,60,40,.35)"},
+  {id:"palace", name:"宮殿のサロン",       cost:300000, rank:17, wall:["#8a2a3a","#4a1020","#1e050c"], counter:"#c9a03a", ctop:"#f3d77a", under:"#2a0a12", shelf:"#9a7a2a", stop:"#f3d77a", chair:"rgba(243,215,122,.18)"},
+  {id:"space",  name:"宇宙のカフェ",       cost:500000, rank:20, wall:["#24305e","#0e1430","#04060f"], counter:"#3a4670", ctop:"#8fd3f4", under:"#0a0e20", shelf:"#2a3560", stop:"#8fd3f4", chair:"rgba(143,211,244,.15)"},
 ];
 // ランク：累計売上で 1〜30。数ランクごとに称号が変わる
 const RANK_MAX = 30;
@@ -140,7 +142,7 @@ const RANK_MAX = 30;
 const rankReq = n => n <= 1 ? 0 : Math.round(400*Math.pow(n-1, 2)*Math.pow(1.09, n-1)/100)*100;
 const rankOf = total => { let r = 1; while (r < RANK_MAX && total >= rankReq(r+1)) r++; return r; };
 const rankReward = n => Math.max(150*n, Math.round((rankReq(n) - rankReq(n-1))*.05/50)*50);
-const TITLES = [[1,"見習い"],[3,"新人バーテンダー"],[6,"一人前のバーテンダー"],[9,"シェイカーの達人"],[12,"名店の店長"],[15,"街の人気者"],[18,"満タン職人"],[21,"伝説のマスター"],[25,"満タンの神様"],[30,"永遠の看板"]];
+const TITLES = [[1,"見習い"],[3,"新人ドリンク係"],[6,"一人前のドリンク係"],[9,"ミキサーの達人"],[12,"名店の店長"],[15,"街の人気者"],[18,"満タン職人"],[21,"伝説のマスター"],[25,"満タンの神様"],[30,"永遠の看板"]];
 const titleOfRank = r => { let t = TITLES[0][1]; for (const [n, name] of TITLES) if (r >= n) t = name; return t; };
 const has = id => (save.special || []).includes(id);
 /* ---------- インテリア（ごほうびでもらえる。天井・壁・カウンターに1つずつ飾れる） ---------- */
@@ -238,22 +240,22 @@ function titleShown(){ const r = rankOf(save.total), own = TITLES.filter(([n]) =
 // 仕込みの👑名人の数（今日の仕込みは入れない）
 const masterCount = s => Object.keys((s.prep||{}).master||{}).filter(id => id !== "pd" && /^p\d+-\d+$/.test(id)).length;
 const TROPHIES = [
-  {id:"first",   ic:"🥂", name:"はじめてのお客さん", desc:"お客さんの注文に1回応える",  ok: s => s.stats.served >= 1},
+  {id:"first",   ic:"🥤", name:"はじめてのお客さん", desc:"お客さんの注文に1回応える",  ok: s => s.stats.served >= 1},
   {id:"c5",      ic:"🔥", name:"5連続",              desc:"5人続けて満足させる",        ok: s => s.stats.maxCombo >= 5},
   {id:"c15",     ic:"🔥", name:"15連続",             desc:"15人続けて満足させる",       ok: s => s.stats.maxCombo >= 15},
   {id:"allhappy",ic:"😊", name:"全員満足",           desc:"1人も帰さずにステージを終える", ok: s => s.stats.allHappy >= 1},
   {id:"star3",   ic:"⭐", name:"3つ星",              desc:"どこかのステージで★3",       ok: s => Object.values(s.stars).some(v => v >= 3)},
   {id:"w1",      ic:"🏁", name:"ワールド1制覇",      desc:"1-8 をクリアする",           ok: s => (s.stars["1-8"]||0) >= 1},
-  {id:"w1all",   ic:"👑", name:"夜のバーの主",       desc:"ワールド1をすべて★3",        ok: s => STAGES.filter(x => x.w === 1).every(x => (s.stars[x.id]||0) >= 3)},
+  {id:"w1all",   ic:"👑", name:"夜のスタンドの主",       desc:"ワールド1をすべて★3",        ok: s => STAGES.filter(x => x.w === 1).every(x => (s.stars[x.id]||0) >= 3)},
   {id:"w2",      ic:"☕", name:"カフェ制覇",          desc:"2-8 をクリアする",           ok: s => (s.stars["2-8"]||0) >= 1},
   {id:"w3",      ic:"🏮", name:"お祭り制覇",          desc:"3-8 をクリアする",           ok: s => (s.stars["3-8"]||0) >= 1},
   {id:"w4",      ic:"❄️", name:"ロッジ制覇",          desc:"4-8 をクリアする",           ok: s => (s.stars["4-8"]||0) >= 1},
-  {id:"w7",      ic:"🍺", name:"ビアガーデン制覇",    desc:"7-8 をクリアする",           ok: s => (s.stars["7-8"]||0) >= 1},
+  {id:"w7",      ic:"🧃", name:"ジュースガーデン制覇",    desc:"7-8 をクリアする",           ok: s => (s.stars["7-8"]||0) >= 1},
   {id:"w8",      ic:"🔑", name:"からくり制覇",        desc:"8-8 をクリアする",           ok: s => (s.stars["8-8"]||0) >= 1},
   {id:"w9",      ic:"🌙", name:"灯台制覇",            desc:"9-8 をクリアする（全ステージ制覇）", ok: s => (s.stars["9-8"]||0) >= 1},
-  {id:"w6",      ic:"🍸", name:"カクテル制覇",        desc:"6-8 をクリアする",           ok: s => (s.stars["6-8"]||0) >= 1},
+  {id:"w6",      ic:"🌈", name:"ラウンジ制覇",        desc:"6-8 をクリアする",           ok: s => (s.stars["6-8"]||0) >= 1},
   {id:"w5",      ic:"⚓", name:"港町制覇",            desc:"5-8 をクリアする",           ok: s => (s.stars["5-8"]||0) >= 1},
-  {id:"s100",    ic:"🍾", name:"100本出荷",          desc:"満タンの瓶を累計100本渡す",  ok: s => s.stats.bottles >= 100},
+  {id:"s100",    ic:"📦", name:"100本出荷",          desc:"満タンの瓶を累計100本渡す",  ok: s => s.stats.bottles >= 100},
   {id:"rich",    ic:"💰", name:"売上5万円",          desc:"累計売上 ¥50,000",           ok: s => s.total >= 50000},
   {id:"r10",     ic:"🥉", name:"ランク10",           desc:"ランク10になる",             ok: s => rankOf(s.total) >= 10},
   {id:"r20",     ic:"🥈", name:"ランク20",           desc:"ランク20になる",             ok: s => rankOf(s.total) >= 20},

@@ -8,11 +8,11 @@ const EVENTS = [
    chara: {name: "福とら", line: "あけまして、満タンでございます！", fur: "#f0a53a", ear: "tiger", cheek: "#f3b8a0", wear: "#d33a32", acc: "kagami"},
    decor: {id: "ev_newyear", slot: "counter", name: "門松", emoji: "🎍"}},
   {id: "valentine", name: "バレンタイン", ic: "💝", mark: "ハート", from: [2, 1], to: [2, 29], items: ["choco", "lovebox"], title: "甘い夜の店主", col: ["#ef6b8a", "#4a1f2c"], w: 6,
-   shop: "ショコラのバー", gm: "pair", gmName: "ペアの注文", gmDesc: "<b>同じ色を2本</b>そろえるペアの注文が来ます。代金1.6倍。", luck: 0,
+   shop: "ショコラのカフェ", gm: "pair", gmName: "ペアの注文", gmDesc: "<b>同じ色を2本</b>そろえるペアの注文が来ます。代金1.6倍。", luck: 0,
    chara: {name: "ショコラうさぎ", line: "とびきり甘いのをお願い♡", fur: "#8a5a3a", ear: "rabbit", cheek: "#f4b3c2", wear: "#ef6b8a", acc: "ribbon"},
    decor: {id: "ev_valentine", slot: "counter", name: "バラの花束", emoji: "💐"}},
   {id: "hina", name: "ひなまつり", ic: "🎎", mark: "ひなあられ", from: [3, 1], to: [3, 19], items: ["nanohana", "bonbori"], title: "ひなの宵の店主", col: ["#f7a8c4", "#3a6a3a"], w: 2,
-   shop: "ひなだんカフェ", gm: "hina", gmName: "ひなカクテル", gmDesc: "<b>桃・黄・緑</b>の3色を重ねる、ひしもちのカクテルの注文が来ます。", luck: 4,
+   shop: "ひなだんカフェ", gm: "hina", gmName: "ひなドリンク", gmDesc: "<b>桃・黄・緑</b>の3色を重ねる、ひしもちドリンクの注文が来ます。", luck: 4,
    chara: {name: "おひなさま", line: "今日はお祝いですのよ", fur: "#f6eedd", ear: "cat", cheek: "#f4b3c2", wear: "#c0392b", acc: "crown"},
    decor: {id: "ev_hina", slot: "wall", name: "ひな人形", emoji: "🎎"}},
   {id: "hanami", name: "お花見", ic: "🌸", mark: "花びら", from: [3, 20], to: [4, 30], items: ["sakura", "dango"], title: "花より満タン", col: ["#f7a8c4", "#7a3a52"], w: 7,
@@ -36,19 +36,19 @@ const EVENTS = [
    chara: {name: "はっぴのいぬ", line: "たーまやー！", fur: "#c7c2b8", ear: "dog", cheek: "#e7b0a0", wear: "#3a6ee8", acc: "hachi"},
    decor: {id: "ev_natsu", slot: "ceil", name: "ちょうちん", emoji: "🏮"}},
   {id: "tsukimi", name: "お月見", ic: "🌕", mark: "おだんご", from: [9, 1], to: [9, 30], items: ["moon", "susuki"], title: "月見の店主", col: ["#f6e08a", "#14203f"], w: 9,
-   shop: "月見の縁側", gm: "dango", gmName: "お月見カクテル", gmDesc: "3色を重ねる<b>お月見カクテル</b>の注文が来ます。", luck: 1,
+   shop: "月見の縁側", gm: "dango", gmName: "お月見ドリンク", gmDesc: "3色を重ねる<b>お月見ドリンク</b>の注文が来ます。", luck: 1,
    chara: {name: "月のうさぎ", line: "おだんご、ひとつどうぞ", fur: "#f2efe8", ear: "rabbit", cheek: "#f4b3c2", wear: "#3a2a6a", acc: "halo"},
    decor: {id: "ev_tsukimi", slot: "wall", name: "まんまるお月さま", emoji: "🌕"}},
   {id: "halloween", name: "ハロウィン", ic: "🎃", mark: "かぼちゃ", from: [10, 1], to: [10, 31], items: ["pumpkin", "witch"], title: "かぼちゃの店主", col: ["#f08a24", "#3a2350"], w: 8,
-   shop: "おばけ屋敷のバー", gm: "ghost", gmName: "おばけのいたずら", gmDesc: "ときどき<b>おばけ</b>がいたずらして、2本の瓶の中身が入れ替わります（3秒前に予告）。", luck: 2,
+   shop: "おばけ屋敷のカフェ", gm: "ghost", gmName: "おばけのいたずら", gmDesc: "ときどき<b>おばけ</b>がいたずらして、2本の瓶の中身が入れ替わります（3秒前に予告）。", luck: 2,
    chara: {name: "おばけのモモ", line: "ばあっ！ …なんてね", fur: "#f4f4fa", ear: "ghost", cheek: "#c9b8f0", ghost: true, acc: "witch"},
    decor: {id: "ev_halloween", slot: "counter", name: "ジャック・オ・ランタン", emoji: "🎃"}},
   {id: "harvest", name: "収穫祭", ic: "🍁", mark: "どんぐり", from: [11, 1], to: [11, 30], items: ["momiji", "kuri"], title: "実りの秋の店主", col: ["#d9643a", "#3a2214"], w: 4,
    shop: "もみじの山小屋", gm: "harvest", gmName: "大盛り", gmDesc: "満タン瓶4本の<b>団体さん</b>がたくさん来ます。代金2倍。", luck: 0,
    chara: {name: "くりきつね", line: "秋の実り、もってきたよ", fur: "#c8743a", ear: "fox", cheek: "#f3b8a0", wear: "#6a4a2a", acc: "kuri"},
    decor: {id: "ev_harvest", slot: "counter", name: "ぶどうのかご", emoji: "🍇"}},
-  {id: "xmas", name: "クリスマス", ic: "🎄", mark: "ベル", from: [12, 1], to: [12, 25], items: ["antler", "santa"], title: "聖夜のバーテンダー", col: ["#d33a32", "#1f5a3a"], w: 4,
-   shop: "雪の聖夜のバー", gm: "gift", gmName: "サンタのプレゼント", gmDesc: "包み紙で色が<b>？</b>で隠れていますが、ときどき<b>サンタ</b>が空き瓶に満タン瓶を届けてくれます。", luck: 0,
+  {id: "xmas", name: "クリスマス", ic: "🎄", mark: "ベル", from: [12, 1], to: [12, 25], items: ["antler", "santa"], title: "聖夜のドリンク係", col: ["#d33a32", "#1f5a3a"], w: 4,
+   shop: "雪の聖夜のカフェ", gm: "gift", gmName: "サンタのプレゼント", gmDesc: "包み紙で色が<b>？</b>で隠れていますが、ときどき<b>サンタ</b>が空き瓶に満タン瓶を届けてくれます。", luck: 0,
    chara: {name: "サンタくま", line: "ホッホー！ 良い子にプレゼントだ", fur: "#8a6a55", ear: "bear", cheek: "#d79a86", wear: "#d33a32", acc: "santa", beard: true},
    decor: {id: "ev_xmas", slot: "counter", name: "プレゼントの箱", emoji: "🎁"}}
 ];
@@ -61,12 +61,13 @@ function emAcc(c, acc, s){ const em = EMACC[acc]; if (!em) return false;
   c.font = `${s*(EMACC_TOP[acc] ? .62 : .42)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
   if (EMACC_TOP[acc]) c.fillText(em, 0, -s*.62); else c.fillText(em, s*.34, -s*.38); return true; }
 // 限定インテリアを登録（ショップのインテリアの棚に並ぶ）
-EVENTS.forEach(e => { if (!DECOR.some(d => d.id === e.decor.id)) DECOR.push(Object.assign({how: `イベント「${e.name}」のお店を全部★3でもらえる`}, e.decor)); });
+if (!CG) EVENTS.forEach(e => { if (!DECOR.some(d => d.id === e.decor.id)) DECOR.push(Object.assign({how: `イベント「${e.name}」のお店を全部★3でもらえる`}, e.decor)); });
 let evMemo = null, evMemoT = -1;
 function evNow(){
   const m = Math.floor(Date.now()/60000) + (window.__evForce || ""); if (m === evMemoT) return evMemo; evMemoT = m; return (evMemo = evCalc());
 }
 function evCalc(){
+  if (CG) return null;
   const t = todayJST(), md = t.m*100 + t.d;
   const e = EVENTS.find(x => x.id === window.__evForce) || EVENTS.find(x => { const a = x.from[0]*100 + x.from[1], b = x.to[0]*100 + x.to[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; });
   if (!e) return null;

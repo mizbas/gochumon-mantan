@@ -28,8 +28,8 @@ function drawChair(c, x, headY, size, cy, lv){
   c.strokeStyle = "#e0b54a"; c.lineWidth = Math.max(1.5, size*.04); rr(c, x - w/2 - size*.2, cy - size*.46, size*.34, size*.46, size*.14); c.stroke(); rr(c, x + w/2 - size*.14, cy - size*.46, size*.34, size*.46, size*.14); c.stroke();
   if (lv >= 6){ c.fillStyle = "#f3d27a"; [-1, 1].forEach(d => { c.beginPath(); c.arc(x + d*(w/2), top + size*.3, size*.1, 0, 7); c.fill(); c.beginPath(); c.arc(x + d*(w/2 + size*.03), cy - size*.5, size*.08, 0, 7); c.fill(); }); }
 }
-// 上等なお酒：壁の左上の棚に、レベルの数だけ高そうなお酒が並ぶ
-const FINE = [["#5b0f1f",1.0,"wine"],["#c9862b",.8,"whisky"],["#2f5d3a",1.05,"wine"],["#e8d38a",.9,"champ"],["#7a2f8f",.75,"liqueur"],["#b8451f",.85,"whisky"],["#16324f",1.0,"wine"],["#f3d27a",.95,"champ"]];
+// 上等なシロップ：壁の左上の棚に、レベルの数だけ高そうなシロップが並ぶ
+const FINE = [["#d63a4a",1.0,"syrup"],["#f2a531",.8,"syrup"],["#3aa66a",1.05,"syrup"],["#f6d35c",.9,"gold"],["#9b5de5",.75,"syrup"],["#f06aa8",.85,"syrup"],["#3a8ee8",1.0,"syrup"],["#f3d27a",.95,"gold"]];
 function drawFine(c, lv, cy){
   if (!lv) return;
   const x0 = 10, wcol = Math.min(84, W*.22), rows = [cy*.26, cy*.46], per = 4, bw = wcol/per;
@@ -40,7 +40,7 @@ function drawFine(c, lv, cy){
       const [col, hk, kind] = FINE[i], bx = x0 + (k+.5)*bw, bh = Math.min(30, cy*.17)*hk, bwid = bw*.46;
       c.fillStyle = col; rr(c, bx - bwid/2, ry - 2 - bh*.68, bwid, bh*.68, bwid*.3); c.fill();
       c.fillRect(bx - bwid*.17, ry - 2 - bh, bwid*.34, bh*.36);
-      c.fillStyle = kind === "champ" ? "#e0b54a" : "#1b1b1b"; c.fillRect(bx - bwid*.2, ry - 2 - bh - 2, bwid*.4, 4);
+      c.fillStyle = kind === "gold" ? "#e0b54a" : "#f6ead6"; c.fillRect(bx - bwid*.2, ry - 2 - bh - 2, bwid*.4, 4);
       c.fillStyle = "#f6ead6"; c.globalAlpha = .85; c.fillRect(bx - bwid*.34, ry - 2 - bh*.46, bwid*.68, bh*.2); c.globalAlpha = 1;
       c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect(bx - bwid*.32, ry - 2 - bh*.62, bwid*.12, bh*.5); }
   });
@@ -328,12 +328,12 @@ function draw(){
       const ly = p.y + sh.H/2 + sh.w*.28;
       if (st && st.u.length && !st.ok){ ctx.fillStyle = Math.sin(T/160) > 0 ? "#ef6b5b" : "#ffb3e6"; ctx.fillText("✗ 流しへ", p.x, ly); }
       else if (st && st.next != null){ ctx.fillStyle = "#ffb3e6"; ctx.fillText("次：" + CNAME[st.next], p.x, ly); ctx.fillStyle = COLORS[st.next]; ctx.beginPath(); ctx.arc(p.x, ly + sh.w*.5, sh.w*.13, 0, 7); ctx.fill(); if (save.cb) sym(ctx, st.next, p.x, ly + sh.w*.5, sh.w*.09); }
-      else { ctx.fillStyle = "#d9a6c4"; ctx.fillText(st && !st.g ? "カクテル用" : "カクテル", p.x, ly); if (st && !st.g){ ctx.font = `700 ${Math.max(9, sh.w*.2)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillText("注文待ち", p.x, ly + sh.w*.34); } }
+      else { ctx.fillStyle = "#d9a6c4"; ctx.fillText(st && !st.g ? "レインボー用" : "レインボー", p.x, ly); if (st && !st.g){ ctx.font = `700 ${Math.max(9, sh.w*.2)}px "Zen Kaku Gothic New",sans-serif`; ctx.fillText("注文待ち", p.x, ly + sh.w*.34); } }
       return; }
     if (b.corked && S.mode !== "prep" && !wantedNow().includes(b.units[0].c)){ ctx.fillStyle = "#bba895"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       ctx.fillText("注文待ち", p.x, p.y - sh.H/2 - sh.w*.3); }
     else if (b.keg){ ctx.fillStyle = b.corked ? "#ffd56b" : "#d8b98a"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(b.corked ? `樽 あと${Math.round(b.units.length/CAP)}人分` : `樽 ${b.units.length}/${KEG}杯`, p.x, p.y + sh.H/2 + sh.w*.28); }
+      ctx.fillText(b.corked ? `ジャグ あと${Math.round(b.units.length/CAP)}人分` : `ジャグ ${b.units.length}/${KEG}杯`, p.x, p.y + sh.H/2 + sh.w*.28); }
     else if (b.label != null || b.small){ ctx.fillStyle = b.label != null ? COLORS[b.label] : "#d8b98a"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText(b.label != null ? CNAME[b.label] + "専用" : "3杯まで", p.x, p.y + sh.H/2 + sh.w*.28); }
     else if (!b.units.length && !b.ice && !b.drip){ ctx.fillStyle = "#7d6c5d"; ctx.font = `700 ${Math.max(10, sh.w*.26)}px "Zen Kaku Gothic New",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("空き瓶", p.x, p.y + sh.H/2 + sh.w*.28); }
@@ -429,7 +429,7 @@ function drawCloth(c, b, x, y, sh){
   c.fillStyle = "#3a2a1c"; c.font = `900 ${r*.62}px "Zen Kaku Gothic New",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(f.n || "", 0, ty + r*.55);
   c.restore();
 }
-// カクテルグラスの段の数と目標の色（注文があれば注文の長さ、なければこのステージの最長）
+// レインボーグラスの段の数と目標の色（注文があれば注文の長さ、なければこのステージの最長）
 function glassSlots(have){ const st = typeof cockState === "function" ? cockState() : null, g = st && st.g;
   const n = Math.max(have || 0, g ? g.cock.length : (S && S.cockLen ? S.cockLen[1] : 3)); return {n, target: g ? g.cock : []}; }
 // 仕込み：満タンになった瓶は、栓をしたあと上の棚（カウンター）へ運んで並べる

@@ -71,7 +71,7 @@ function endSpecial(){
     { const h = save.dailyHist || (save.dailyHist = {}), cur = h[S.key] || {best: 0, st: 0};
       cur.best = Math.max(cur.best, money); cur.st = Math.max(cur.st, st); h[S.key] = cur;
       Object.keys(h).sort().slice(0, -30).forEach(k => delete h[k]); }
-    shareTxt = `${pShop()}（店主 ${pName()}）\nご注文は満タンで\n日替わり特別営業 ${S.label}\n売上 ${yen(dd.best)} ${"★".repeat(st)}\nhttps://mizbas.github.io/gochumon-mantan/`;
+    shareTxt = `${pShop()}（店主 ${pName()}）\nご注文は満タンで\n日替わり特別営業 ${S.label}\n売上 ${yen(dd.best)} ${"★".repeat(st)}`;
   }
   const endless = S.mode === "endless", pf = profitOf();
   if (!endless){ save.wallet += pf.profit + branch + bonus; save.total += money; }
@@ -185,7 +185,7 @@ function showIntro(i){
     $("intro").classList.remove("hidden"); return;
   }
   if (S.mode === "daily"){
-    const dd = save.daily.key === S.key ? save.daily : {}, names = {hide:"？の色", rush:"急ぎのお客さん", ice:"寒波（瓶が凍る）", supply:"仕入れ制限と団体さん", keg:"ビール樽", lock:"カギつき瓶", dark:"停電"};
+    const dd = save.daily.key === S.key ? save.daily : {}, names = {hide:"？の色", rush:"急ぎのお客さん", ice:"寒波（瓶が凍る）", supply:"仕入れ制限と団体さん", keg:"ドリンクジャグ", lock:"カギつき瓶", dark:"停電"};
     $("introH").textContent = `日替わり特別営業　${S.label}`;
     $("introGoal").textContent = `目標 ${yen(S.goal)}・お客さん ${S.guests}人・${WORLDS[S.w-1].name}`;
     $("introRules").innerHTML = `今日のお題：<b>${S.colors}色・${S.gm.map(g => names[g]).join("＋")}</b><br>
@@ -210,7 +210,7 @@ function showIntro(i){
     ・こまったら瓶を選んで「流し」へ（1杯 ${yen(DUMP_COST)}）<br>
     ・財布に入るのは<b>利益</b>です。売上から、仕入れ代（1回 ${yen(SUPPLY_COST)}）と家賃・光熱費（${yen(rentOf(S))}）を引いた分です` :
     (S.n === 1 && WORLDS[S.w-1].note ? `<b>新しいお店：</b>${WORLDS[S.w-1].note}<br><br>` : "") +
-    `${S.colors}色・注文は${S.ord[0] === S.ord[1] ? S.ord[0] : S.ord[0]+"〜"+S.ord[1]}本・${S.seats}席${S.hide ? "・？の色あり" : ""}${S.rush ? "・急ぎのお客さん" : ""}${S.ice ? "・寒波（瓶が凍る）" : ""}${S.keg ? "・ビール樽" : ""}${S.lock ? "・カギつき瓶" : ""}${S.dark ? "・停電" : ""}${S.cocktail ? "・カクテル" : ""}${S.supply ? `・仕入れ${S.supply}回まで` : ""}${S.vip ? "・団体さん" : ""}<br>★2 は ${yen(S.goal*STAR2)}、★3 は ${yen(S.goal*STAR3)} 以上<br>経費：仕入れ1回 ${yen(SUPPLY_COST)}・家賃 ${yen(rentOf(S))}（財布に入るのは売上から経費を引いた利益）`;
+    `${S.colors}色・注文は${S.ord[0] === S.ord[1] ? S.ord[0] : S.ord[0]+"〜"+S.ord[1]}本・${S.seats}席${S.hide ? "・？の色あり" : ""}${S.rush ? "・急ぎのお客さん" : ""}${S.ice ? "・寒波（瓶が凍る）" : ""}${S.keg ? "・ドリンクジャグ" : ""}${S.lock ? "・カギつき瓶" : ""}${S.dark ? "・停電" : ""}${S.cocktail ? "・レインボー" : ""}${S.supply ? `・仕入れ${S.supply}回まで` : ""}${S.vip ? "・団体さん" : ""}<br>★2 は ${yen(S.goal*STAR2)}、★3 は ${yen(S.goal*STAR3)} 以上<br>経費：仕入れ1回 ${yen(SUPPLY_COST)}・家賃 ${yen(rentOf(S))}（財布に入るのは売上から経費を引いた利益）`;
   const r = stageRec(S.id), stn = save.stars[S.id] || 0;
   $("introRec").innerHTML = recBox(`${S.id} の記録`, r ? [["ベスト売上", yen(r.best) + (r.bestT ? `（${md(r.bestT)}）` : ""), 1], ["星", "★".repeat(stn) + "☆".repeat(3-stn)]]
       .concat(r.plays ? [["最高連続", `${r.combo||0}連続`], ["最多のお客さん", `${r.served||0}人`], ["全員満足", `${r.perfect||0}回`], ["遊んだ回数", `${r.plays}回（クリア ${r.clears||0}回）`]] : []) : [], "まだ記録はありません");
@@ -247,8 +247,8 @@ const TIPS = {
   hide:     ["❓", "？の色", "瓶の下のほうの色が「？」で隠れています。上の色を注ぎ出すと見えます。<br>満タンになった瓶は、隠れていた色も見えて栓がされます。"],
   ice:      ["❄️", "寒波", "ときどき寒波が来て、瓶が1本凍ります。凍った瓶は注ぐことも注がれることもできません。<br>「寒波が来る！」と出たら、3秒のうちに中身を移せば逃がせます。12秒で溶け、満タン瓶を渡すたびに4秒早まります。"],
   supply:   ["⚓", "仕入れは回数まで", "仕入れ台を使える回数に限りがあります（残りは仕入れ台に表示）。<br>流しに捨てる量を減らして、大事に使いましょう。"],
-  cocktail: ["🍸", "カクテル", "カクテルのお客さんには、グラスに<b>下から順に</b>注文どおりの色を1杯ずつ重ねます。グラスはカクテルの注文が来るまで使えません。注げるのは、グラスの下に出る「次：〇〇」の色だけです。<br>お客さんが帰ってしまって中身が残ったら、グラスを選んで流しへ。"],
-  keg:      ["🍺", "ビール樽", "樽には8杯（瓶2本分）入ります。1色で満タンにすると栓がされ、その色の注文を2人分出せます。<br>樽から出した注文は代金1.3倍（樽出し）。"],
+  cocktail: ["🌈", "レインボー", "レインボーのお客さんには、グラスに<b>下から順に</b>注文どおりの色を1杯ずつ重ねます。グラスはレインボーの注文が来るまで使えません。注げるのは、グラスの下に出る「次：〇〇」の色だけです。<br>お客さんが帰ってしまって中身が残ったら、グラスを選んで流しへ。"],
+  keg:      ["🥤", "ドリンクジャグ", "ジャグには8杯（瓶2本分）入ります。1色で満タンにすると栓がされ、その色の注文を2人分出せます。<br>ジャグから出した注文は代金1.3倍（ジャグ出し）。"],
   lock:     ["🔒", "カギつき瓶", "カギのかかった瓶は使えません。<br>カギと同じ色の瓶を満タンにするか、30秒たつと開きます。"],
   dark:     ["🔦", "停電", "ときどき7秒間停電して、瓶の色が見えなくなります。灯台の光が当たった瓶だけ見えます。<br>「停電しそう…」と出たら、先に注ぐ瓶を決めておきましょう。"],
   happy:    ["🎉", "ハッピーアワー", "20秒だけ、代金が1.5倍になります。どんどん出しましょう！"],
@@ -499,6 +499,7 @@ const COS = [
   {t:"fit", id:"lab",    name:"白衣",       src:"reward"},
   {t:"fit", id:"tux",    name:"タキシード", src:"shop", cost:50000, rank:15},
 ];
+if (CG) for (let i = COS.length - 1; i >= 0; i--) if (COS[i].src === "event") COS.splice(i, 1); // CrazyGames版はイベントがないので、イベント限定の品は出さない
 const cosName = c => c.t === "ava" ? GNAME[c.id] : c.name;
 const cosKey = c => c.t + ":" + c.id;
 const cosOwned = c => c.src === "free" || (c.src === "rank" && rankOf(save.total) >= c.rank) || (save.cos || []).includes(cosKey(c));
@@ -650,7 +651,7 @@ $("pfSave").onclick = () => {
 };
 $("pfClose").onclick = () => $("profile").classList.add("hidden");
 $("pfCopy").onclick = () => { const p = save.profile, r = rankOf(save.total);
-  const t = `🍾 ${pShop()}\n店主：${pName()}（ランク${r}「${titleShown()}」）\n${p.msg ? "「" + p.msg + "」\n" : ""}累計売上 ${yen(save.total)}・★${Object.values(save.stars).reduce((a,b)=>a+b,0)}\nエンドレス最高 ${yen(save.endless.best||0)}（Lv${save.endless.lv||0}）\n#ご注文は満タンで https://mizbas.github.io/gochumon-mantan/`;
+  const t = `🥤 ${pShop()}\n店主：${pName()}（ランク${r}「${titleShown()}」）\n${p.msg ? "「" + p.msg + "」\n" : ""}累計売上 ${yen(save.total)}・★${Object.values(save.stars).reduce((a,b)=>a+b,0)}\nエンドレス最高 ${yen(save.endless.best||0)}（Lv${save.endless.lv||0}）\n#ご注文は満タンで`;
   copyText(t).then(ok => $("pfCopied").textContent = ok ? "コピーしました！" : "コピーできませんでした"); };
 
 /* ---------- お客さんの説明（プレイ中にタップ）と説明一覧 ---------- */
@@ -660,7 +661,7 @@ const GTYPE = {
   critic:  ["評論家", "#8e5cc4", "待てる時間が少し短め。満足させると代金2.5倍"],
   rush:    ["急ぎ", "#d9473a", "待てる時間が短い（0.6倍）。代金1.4倍"],
   vip:     ["団体さん", "#e0a020", "2色を2本ずつ、満タン瓶4本の大口注文。代金2倍"],
-  cock:    ["カクテル", "#d6418f", "カクテルグラスに、下から順に注文どおりの色を1杯ずつ重ねる"],
+  cock:    ["レインボー", "#d6418f", "レインボーグラスに、下から順に注文どおりの色を1杯ずつ重ねる"],
   sig:     ["看板メニュー", "#b5562a", "あなたのお店の看板メニューを注文。代金1.5倍"],
   fav:     ["大好物", "#ef6b8a", "好きな色が注文に入っている。代金1.2倍"],
   evc:     ["イベントのお客さん", "#c0392b", "イベントのあいだだけ来る特別なお客さん。代金2倍"],
@@ -670,8 +671,8 @@ const GIMMICK = [
   ["？の色", "瓶の下のほうの色が隠れています。上を注ぎ出すと見えます"],
   ["凍った瓶", "寒波で瓶が1本凍ります（3秒前に予告）。12秒で溶け、満タン瓶を渡すたびに4秒早まります。仕込みでは15秒ごとに1つ減ります"],
   ["仕入れ制限", "仕入れ台を使える回数に限りがあります"],
-  ["カクテルグラス", "カクテルの注文が来たら、下から順に「次：〇〇」の色を1杯ずつ注ぎます"],
-  ["ビール樽", "8杯入る樽。1色で満タンにすると同じ色の注文を2人分出せて、代金1.3倍"],
+  ["レインボーグラス", "レインボーの注文が来たら、下から順に「次：〇〇」の色を1杯ずつ注ぎます"],
+  ["ドリンクジャグ", "8杯入るジャグ。1色で満タンにすると同じ色の注文を2人分出せて、代金1.3倍"],
   ["カギつき瓶", "カギと同じ色の瓶を満タンにするか、30秒で開きます"],
   ["停電", "7秒間、色が見えなくなります。灯台の光が当たった瓶だけ見えます"],
   ["ハッピーアワー", "20秒だけ代金が1.5倍になります"]
@@ -701,7 +702,7 @@ function showEnding(){
   save.endingSeen = true; persist();
   ["map","play","result","intro"].forEach(id => $(id).classList.add("hidden")); $("ending").classList.remove("hidden");
   const stars = Object.values(save.stars).reduce((a,b) => a+b, 0), r = rankOf(save.total);
-  $("endRoll").innerHTML = `<h3>ご注文は満タンで</h3><p>全${STAGES.length}ステージ 制覇おめでとう！</p><p>夜のバーから始まったお店は、${WORLDS[WORLDS.length-1].name}まで。</p>
+  $("endRoll").innerHTML = `<h3>ご注文は満タンで</h3><p>全${STAGES.length}ステージ 制覇おめでとう！</p><p>夜のソーダスタンドから始まったお店は、${WORLDS[WORLDS.length-1].name}まで。</p>
     <small>あなたのお店の記録</small><p>累計売上 ${yen(save.total)}</p><p>満足したお客さん ${save.stats.served.toLocaleString()}人</p><p>渡した満タン瓶 ${save.stats.bottles.toLocaleString()}本</p><p>★ ${stars} / ${STAGES.length*3}</p><p>ランク${r}「${titleShown()}」</p>
     <small>店主</small><p>${pName()}（${pShop()}）</p><small>企画・テストプレイ</small><p>あなた</p><small>制作</small><p>Claude</p><small>音楽</small><p>魔王魂</p><small>効果音</small><p>効果音ラボ</p>
     <small>ご来店のお客さん</small><p>ねこ・くま・うさぎ・いぬ　ほか常連のみなさん</p>

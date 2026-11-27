@@ -52,7 +52,7 @@ function applyUpdate(){
   try { sessionStorage.setItem("justUpdated", "1"); } catch(e){}
   location.reload();
 }
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+if (!CG && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController){ updateReady = true; applyUpdate(); } });
   window.addEventListener("load", () => {

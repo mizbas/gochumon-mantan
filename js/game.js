@@ -170,7 +170,7 @@ const prepLine3 = () => S.hide ? Math.ceil(S.par*1.15) : S.par + 1;
 const prepLine2 = () => S.hide ? Math.ceil(S.par*1.5) : Math.ceil(S.par*1.3);
 const prepMaster = () => prepMoves <= S.par && !prepHelp;   // 目安ちょうど以下・助けなし＝名人
 function prepStars(){ const m = prepMoves; const st = m <= prepLine3() ? 3 : m <= prepLine2() ? 2 : 1; return Math.min(st, prepStarCap()); }
-const KEG = 8; /* ビール樽：瓶2本分 */
+const KEG = 8; /* ドリンクジャグ：瓶2本分 */
 const capOf = b => b.keg ? KEG : b.small ? CAP - 1 : CAP; // 上げ底の瓶は3杯まで
 const prepExNow = () => ({lab: bottles.map(b => b.label == null ? null : b.label), caps: bottles.map(capOf), drip: bottles.map(b => !!b.drip)});
 function prepState(){ return bottles.map(b => b.units.map(u => u.c + (u.h ? 100 : 0))); }
@@ -410,7 +410,7 @@ function hintMove(){
     // 同じ色が多い瓶へ集める
     const dsts = srcs.filter(i => room(bottles[i]) > 0).sort((a,b) => bottles[b].units.filter(u => u.c === c).length - bottles[a].units.filter(u => u.c === c).length);
     for (const d of dsts) for (const s2 of srcs) if (s2 !== d && bottles[s2].units.filter(u=>u.c===c).length <= bottles[d].units.filter(u=>u.c===c).length) return {from: s2, to: d};
-    const empty = bottles.findIndex((b,i) => ok(i) && !b.units.length && !b.keg); /* 樽は「空き瓶」としては使わない */
+    const empty = bottles.findIndex((b,i) => ok(i) && !b.units.length && !b.keg); /* ジャグは「空き瓶」としては使わない */
     if (srcs.length && empty >= 0 && !bottles[srcs[0]].units.every(u => u.c === c)) return {from: srcs[0], to: empty};
     // 下に埋まっている色を掘り出す
     for (let i=0;i<bottles.length;i++){ const b = bottles[i]; if (!ok(i) || !b.units.length || topC(b) === c || !b.units.some(u => u.c === c)) continue;
@@ -470,7 +470,7 @@ function updateSeats(){
       s.cock = null;
       const glutNow = newOrder.used > 0 && spareCount() + newOrder.used >= 2; /* 満タン瓶がたまっているときは、それを使うお客さんを優先 */
       if (S.cocktail && !glutNow && !seats.some(x => x !== s && x.cock && (x.state === "in" || x.state === "wait")) && rnd() < S.cocktail){
-        if (s.resv){ resQ.unshift(s.order); resQ.length = Math.min(resQ.length, guestsLeft); s.resv = false; } /* カクテルのお客さんは予約を使わない（次のお客さんに回す） */
+        if (s.resv){ resQ.unshift(s.order); resQ.length = Math.min(resQ.length, guestsLeft); s.resv = false; } /* レインボーのお客さんは予約を使わない（次のお客さんに回す） */
         s.rush = s.vip = s.critic = false; s.cock = genCock(); s.order = []; s.got = []; s.res = []; s.pat = S.pat*1000*(1.2 + .15*s.cock.length)*(1 + .12*upg("pat")); }
       s.regular = !s.cock && !s.rush && !s.vip && !s.critic && !(typeof stg === "number" && stg < 1) && rnd() < .12; if (s.regular) s.pat *= 1.4;
       if (s.vip && s.resv){ resQ.unshift(s.order); resQ.length = Math.min(resQ.length, guestsLeft); s.resv = false; } /* 団体さんも予約は次へ */
@@ -497,8 +497,8 @@ function payGuest(k){
   const s = seats[k], n = s.cock ? (s.cock.length >= 4 ? 3 : 2.4) : s.order.length, sp = lay.seatPos[k];
   const left = Math.max(0, 1 - (T - s.t0)/s.pat);
   const base = PRICE*n*(1 + .1*upg("price"))*(s.rush ? 1.4 : 1)*(s.vip ? 2 : 1)*(s.critic ? 2.5 : 1)*(happyNow() ? 1.5 : 1)*(s.favHit ? 1.2 : 1)*(s.sig ? 1.5 : 1)*evPay(s);
-  const resvOK = !!s.kegN; /* 樽から出した注文があると1.3倍 */
-  if (resvOK){ floatText(sp.x, sp.y - 140, "樽出し！ ×1.3", "#ffd56b", .9, 480); }
+  const resvOK = !!s.kegN; /* ジャグから出した注文があると1.3倍 */
+  if (resvOK){ floatText(sp.x, sp.y - 140, "ジャグ出し！ ×1.3", "#ffd56b", .9, 480); }
   const tip = base*(.3 + .1*upg("tip"))*(has("cat") ? 1.2 : 1)*(s.regular ? 2 : 1)*Math.max(0, (left - .5)/.5);
   if (s.critic) floatText(sp.x, sp.y - 120, "評論家「すばらしい！」", "#d6b3ff", .9, 360);
   if (s.sig) floatText(sp.x, sp.y - 146, "看板メニュー！ ×1.5", "#ffb27a", .9, 420); else if (s.favHit) floatText(sp.x, sp.y - 146, `大好物の${CNAME[FAVC[s.g]]}！ ×1.2`, "#ff9ec0", .8, 420);
@@ -575,9 +575,9 @@ function tapGlass(i){
   if (sel === i){ sel = -1; play("pick", {gain:.35, rate:.9}); return; }
   const a = bottles[sel]; if (!a.units.length || a.corked || a.ice || a.lock != null || a.cloth){ sel = -1; return; }
   if (b.units.length >= (S.cockLen ? S.cockLen[1] : CAP)){ shakeT[i] = T; play("bad", {gain:.3}); return; }
-  // カクテルの注文がないときや、次の色と違うときは注がない（あとで流す手間をなくす）
+  // レインボーの注文がないときや、次の色と違うときは注がない（あとで流す手間をなくす）
   const st = cockState(), msg = t => { shakeT[i] = T; play("bad", {gain:.3}); floatText(lay.pos[i].x, lay.pos[i].y - lay.sh.H*.7, t, "#ffb3e6", .8); };
-  if (!st || !st.g){ sel = -1; return msg("カクテルの注文が来たら使うグラスです"); }
+  if (!st || !st.g){ sel = -1; return msg("レインボーの注文が来たら使うグラスです"); }
   if (st.ok && st.next != null && a.units[a.units.length-1].c !== st.next && !a.units[a.units.length-1].h){ return msg(`次は「${CNAME[st.next]}」を注ぎます`); }
   snap(); startPour(sel, i, 1); sel = -1; hud();
 }
@@ -679,7 +679,7 @@ function checkCocktail(gi){
     const k = seats.indexOf(st.g); st.g.res = [true]; undoSnap = null;
     flights.push({cock: st.u.slice(), k, j: 0, from: {x: lay.pos[gi].x, y: lay.pos[gi].y}, t0: T + 200, dur: 560});
     bottles[gi].units = []; waveT[gi] = T; play("kira", {gain:.6}); play("cork", {gain:.5, delay:.1});
-    floatText(lay.pos[gi].x, lay.pos[gi].y - lay.sh.H*.7, "カクテル完成！", "#ffb3e6", 1);
+    floatText(lay.pos[gi].x, lay.pos[gi].y - lay.sh.H*.7, "レインボー完成！", "#ffb3e6", 1);
   }
 }
 // 氷：ふつうのステージは瓶ごとの時間（ICE_MS）で溶ける。満タン瓶を渡すと3秒早まる。仕込みは数字が減っていく
@@ -725,7 +725,7 @@ function deliver(i){
   takeOut(b);
   bottlesOut++; thaw(); play("pick", {gain:.5, rate:1.2});
 }
-// 満タン瓶を出す：樽は1本分（4杯）ずつ。空になったら栓を外す
+// 満タン瓶を出す：ジャグは1本分（4杯）ずつ。空になったら栓を外す
 function takeOut(b){ if (b.keg && b.units.length > CAP){ b.units.splice(b.units.length - CAP, CAP); b.kegT = T; return; } b.units = []; b.corked = false; delete b.corkT; }
 let storeT = -1e9;
 function rackCost(){ return RACK_COST_ALL[storeCap - (has("rack") ? 2 : 1)] || 800; }
@@ -997,7 +997,7 @@ function bubbleSprite(s, bw, bh, cell, n){
     const tag = (txt, col, fg) => { c.font = `900 11px "Zen Kaku Gothic New",sans-serif`; const tw = c.measureText(txt).width + 14; c.strokeStyle = col; c.lineWidth = 3; rr(c, bx, by, bw, bh, 14); c.stroke();
     c.fillStyle = col; rr(c, bx + bw - tw + 2, by - 9, tw, 18, 9); c.fill(); c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, bx + bw - tw/2 + 2, by); };
     if (s.critic) tag("評論家", "#8e5cc4", "#fff");
-    if (s.cock) tag("カクテル", "#d6418f", "#fff");
+    if (s.cock) tag("レインボー", "#d6418f", "#fff");
     if (s.regular) tag("常連さん", "#3f8f4a", "#fff");
     if (s.sig) tag("看板メニュー", "#b5562a", "#fff");
     if (s.favHit && !s.sig){ c.fillStyle = "#ef6b8a"; c.beginPath(); c.arc(bx + 8, by, 10, 0, 7); c.fill(); c.fillStyle = "#fff"; heart(c, bx + 8, by + 1, 5); }

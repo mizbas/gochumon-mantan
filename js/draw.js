@@ -45,7 +45,7 @@ function bottleShape(style, w){
   sh.unit = areaBelow(table(sh.P), sh.fillY) / CAP;
   shapes.set(key, sh); return sh;
 }
-// ビール樽の形：角瓶をもとに、8杯ぶんの目盛りにする
+// ドリンクジャグの形：角瓶をもとに、8杯ぶんの目盛りにする
 function kegShape(w){ const key = "keg" + Math.round(w*10); if (shapes.has(key)) return shapes.get(key);
   const b = Object.assign({}, bottleShape("square", w), {style: "keg"}); delete b.T0; b.unit = areaBelow(table(b.P), b.fillY) / 8; shapes.set(key, b); return b; }
 const shOf = i => bottles[i] && bottles[i].keg ? kegShape(lay.sh.w) : lay.sh;
@@ -131,7 +131,7 @@ function drawVesselRaw(c, sh, x, y, a, layers0, o={}){
     const cy = sh.fillY - sh.H*.035, cw = sh.hw*.62, chh = cw*.55; c.fillStyle = sh.style === "ouka" ? "#f5cd5a" : "#c99cf0"; c.beginPath();
     c.moveTo(-cw/2, cy + chh/2); c.lineTo(-cw/2, cy - chh/2); c.lineTo(-cw/4, cy); c.lineTo(0, cy - chh*.7); c.lineTo(cw/4, cy); c.lineTo(cw/2, cy - chh/2); c.lineTo(cw/2, cy + chh/2); c.closePath(); c.fill();
     if (sh.style === "ouka"){ c.fillStyle = "#d6418f"; c.beginPath(); c.arc(0, cy + chh*.15, chh*.16, 0, 7); c.fill(); } }
-  if (sh.style === "keg"){ /* 樽のたが（2本の帯） */ c.strokeStyle = "rgba(150,95,45,.85)"; c.lineWidth = Math.max(2, sh.w*.07);
+  if (sh.style === "keg"){ /* ジャグの帯（2本） */ c.strokeStyle = "rgba(235,240,245,.6)"; c.lineWidth = Math.max(2, sh.w*.07);
     for (const f of [.3, .72]){ const yy = sh.fillY + (sh.bottom - sh.fillY)*f; c.beginPath(); c.moveTo(-sh.hw - sh.t*.3, yy); c.lineTo(sh.hw + sh.t*.3, yy); c.stroke(); } }
   if (sh.style === "crystal"){ c.strokeStyle = "rgba(220,245,255,.45)"; c.lineWidth = 1; c.beginPath();
     for (let k=0;k<3;k++){ const yy = sh.fillY + (sh.bottom - sh.fillY)*(.2 + .3*k); c.moveTo(-sh.hw*.9, yy); c.lineTo(0, yy + sh.hw*.5); c.lineTo(sh.hw*.9, yy); } c.stroke(); }
@@ -220,8 +220,8 @@ function sym(c, ci, x, y, r){
   }
   c.stroke(); c.fill("evenodd"); c.restore();
 }
-// カクテル（下から順に層の色）。x,y は下の中心
-function drawCock(c, x, y, h, pat, done, wide){ // 注文の吹き出し・飛んでいくカクテル：脚つきグラスに下から層
+// レインボードリンク（下から順に層の色）。x,y は下の中心
+function drawCock(c, x, y, h, pat, done, wide){ // 注文の吹き出し・飛んでいくレインボードリンク：脚つきグラスに下から層
   const n = pat.length, tw = h*(wide || .36), bw = h*.08, rimY = y - h, botY = y - h*.42, lh = (botY - (rimY + h*.04))/n;
   c.save(); c.globalAlpha = done ? .35 : 1;
   c.fillStyle = "rgba(235,225,215,.85)"; c.fillRect(x - h*.025, botY, h*.05, y - botY - h*.04); c.beginPath(); c.ellipse(x, y - h*.03, h*.2, h*.045, 0, 0, 7); c.fill();
@@ -248,7 +248,7 @@ function miniBottle(c, x, y, h, col, got, ci){
   c.restore();
 }
 
-/* カクテルグラス：脚つきのグラス。注文の層の数だけ同じ高さの段に分け、まだの段には目標の色をうすく見せる */
+/* レインボーグラス：脚つきのグラス。注文の層の数だけ同じ高さの段に分け、まだの段には目標の色をうすく見せる */
 function cockGeo(sh){ const H = sh.H, w = sh.w; return {rimY: -H/2 + H*.1, botY: H*.1, topHw: w*.62, botHw: w*.2, footY: H/2 - H*.03, footHw: w*.42, fillTop: -H/2 + H*.15}; }
 function cockBowl(c, g){ c.beginPath(); c.moveTo(-g.topHw, g.rimY); c.lineTo(g.topHw, g.rimY);
   c.bezierCurveTo(g.topHw*.95, g.rimY + (g.botY - g.rimY)*.6, g.botHw*1.6, g.botY, 0, g.botY); c.bezierCurveTo(-g.botHw*1.6, g.botY, -g.topHw*.95, g.rimY + (g.botY - g.rimY)*.6, -g.topHw, g.rimY); c.closePath(); }
